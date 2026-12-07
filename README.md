@@ -36,6 +36,7 @@ Frontend	HTML5, CSS3, JavaScript
 Database	SQLite3 (default Django DB)
 Templating	Django Templates
 📁 Project Structure
+
 SmartTourism/
 ├── frontend/        # Frontend source (JS / UI assets)
 ├── static/          # Static files (CSS, JS, images)
@@ -46,6 +47,7 @@ SmartTourism/
 ├── manage.py        # Django management script
 ├── requirements.txt # Python dependencies
 └── README.md
+
 🚀 Getting Started
 1. Clone the repository
 bash
