@@ -1,0 +1,591 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Message Sent | Global Smart Tourism</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Fraunces:ital,wght@0,500;0,600;0,700;1,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="{% static 'js/main.js' %}"></script>
+    <style>
+        :root {
+            --primary: #C9A45C;
+            --primary-hover: #DEC07F;
+            --primary-soft: rgba(201, 164, 92, 0.14);
+            --on-brass: #1A1306;
+            --background: #0A0D14;
+            --surface: #141A26;
+            --surface-2: #1B2233;
+            --text-main: #F3EEE4;
+            --text-muted: #98A1B5;
+            --text-faint: #5E6678;
+            --border: #262E40;
+            --success: #34C77B;
+            --radius-md: 16px;
+            --radius-sm: 10px;
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.45), 0 1px 2px rgba(0, 0, 0, 0.3);
+            --shadow-md: 0 25px 60px -15px rgba(0, 0, 0, 0.55);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: 'Inter', sans-serif;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 100px 20px 60px;
+            position: relative;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        ::selection { background: var(--primary-soft); color: var(--text-main); }
+        :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 4px; }
+
+        /* ===== Background photo + overlay + slow Ken Burns drift ===== */
+        .bg-photo {
+            position: fixed;
+            inset: 0;
+            background-image: url('{% static "images/bg-success.jpg" %}');
+            background-size: cover;
+            background-position: center;
+            z-index: -2;
+            animation: kenBurns 26s ease-in-out infinite alternate;
+        }
+
+        .bg-overlay {
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(180deg, rgba(10, 13, 20, 0.6) 0%, rgba(10, 13, 20, 0.88) 100%);
+            z-index: -1;
+        }
+
+        @keyframes kenBurns {
+            from { transform: scale(1); }
+            to { transform: scale(1.08); }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .bg-photo { animation: none; }
+        }
+
+        /* ===== Brand mark ===== */
+        .brand-mark {
+            position: fixed;
+            top: 26px;
+            left: 32px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            z-index: 5;
+        }
+
+        .brand-mark-logo { height: 32px; width: auto; object-fit: contain; }
+
+        .brand-mark-icon {
+            display: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 9px;
+            background: var(--primary);
+            color: var(--on-brass);
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+            flex-shrink: 0;
+        }
+
+        .brand-mark-name {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .brand-mark-name em {
+            font-style: normal;
+            color: var(--primary);
+        }
+
+        /* ===== Confetti layer ===== */
+        .confetti-layer {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 40;
+            overflow: hidden;
+        }
+
+        .confetti-piece {
+            position: absolute;
+            top: 38%;
+            left: 50%;
+            width: 8px;
+            height: 8px;
+            opacity: 0;
+            border-radius: 2px;
+            animation: confettiBurst 1.4s ease-out forwards;
+        }
+
+        @keyframes confettiBurst {
+            0% { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(1); }
+            100% { opacity: 0; transform: translate(var(--tx), var(--ty)) rotate(var(--rot)) scale(0.4); }
+        }
+
+        /* ===== Success card ===== */
+        .success-box {
+            position: relative;
+            z-index: 1;
+            background: var(--surface);
+            width: 100%;
+            max-width: 660px;
+            padding: 56px 48px 48px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-md), 0 0 0 1px rgba(201, 164, 92, 0.08);
+            text-align: center;
+            opacity: 0;
+            transform: translateY(22px) scale(0.98);
+            animation: cardRise 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.1s forwards;
+        }
+
+        @keyframes cardRise {
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .success-box { opacity: 1; transform: none; animation: none; }
+        }
+
+        /* Badge */
+        .badge-wrap {
+            position: relative;
+            width: 132px;
+            height: 132px;
+            margin: 0 auto 26px auto;
+        }
+
+        .badge-glow {
+            position: absolute;
+            inset: -18px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(201, 164, 92, 0.35), transparent 70%);
+            animation: badgePulse 2.6s ease-in-out infinite;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .badge-glow { animation: none; }
+        }
+
+        @keyframes badgePulse {
+            0%, 100% { opacity: 0.55; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.08); }
+        }
+
+        .badge-img {
+            position: relative;
+            width: 132px;
+            height: 132px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid var(--primary);
+            display: block;
+        }
+
+        .badge-check {
+            position: absolute;
+            bottom: -4px;
+            right: -4px;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--success);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            border: 3px solid var(--surface);
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--primary);
+            font-weight: 600;
+            margin-bottom: 14px;
+        }
+
+        .eyebrow::before {
+            content: '';
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--primary);
+        }
+
+        .success-box h1 {
+            font-family: 'Fraunces', serif;
+            font-weight: 600;
+            font-size: clamp(26px, 3.4vw, 34px);
+            color: var(--text-main);
+            margin: 0 0 14px 0;
+            line-height: 1.25;
+        }
+
+        .lead {
+            color: var(--text-muted);
+            font-size: 15.5px;
+            line-height: 1.65;
+            max-width: 480px;
+            margin: 0 auto 30px auto;
+        }
+
+        /* Reference ID */
+        .ref-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 8px;
+        }
+
+        .ref-chip {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            padding: 9px 18px;
+        }
+
+        .ref-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--text-faint);
+        }
+
+        .ref-value {
+            font-family: 'Courier New', monospace;
+            font-weight: 700;
+            font-size: 14px;
+            color: var(--primary);
+            letter-spacing: 0.04em;
+        }
+
+        .copy-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            padding: 9px 14px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.2s, color 0.2s, border-color 0.2s;
+        }
+
+        .copy-btn:hover {
+            border-color: var(--primary);
+            color: var(--text-main);
+        }
+
+        .copy-btn.is-copied {
+            background: var(--success);
+            color: #ffffff;
+            border-color: var(--success);
+        }
+
+        .submitted-on {
+            font-size: 12.5px;
+            color: var(--text-faint);
+            margin: 0 0 34px 0;
+        }
+
+        /* Steps */
+        .steps {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            margin-bottom: 32px;
+            text-align: left;
+        }
+
+        .step {
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 18px 16px;
+        }
+
+        .step-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: var(--primary-soft);
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+            margin-bottom: 12px;
+        }
+
+        .step h4 {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-main);
+            margin: 0 0 6px 0;
+        }
+
+        .step p {
+            font-size: 12.5px;
+            line-height: 1.5;
+            color: var(--text-muted);
+            margin: 0;
+        }
+
+        .response-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--primary-soft);
+            color: var(--primary);
+            font-size: 13px;
+            font-weight: 600;
+            padding: 9px 18px;
+            border-radius: 999px;
+            margin-bottom: 32px;
+        }
+
+        /* CTAs */
+        .cta-row {
+            display: flex;
+            justify-content: center;
+            gap: 14px;
+            flex-wrap: wrap;
+            margin-bottom: 26px;
+        }
+
+        .btn-primary-cta, .btn-secondary-cta {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 14px 28px;
+            border-radius: var(--radius-sm);
+            font-weight: 600;
+            font-size: 14px;
+            text-decoration: none;
+            transition: transform 0.2s, background 0.2s, color 0.2s, border-color 0.2s;
+        }
+
+        .btn-primary-cta {
+            background: var(--primary);
+            color: var(--on-brass);
+            border: 1px solid var(--primary);
+        }
+
+        .btn-primary-cta:hover {
+            background: var(--primary-hover);
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary-cta {
+            background: transparent;
+            color: var(--text-main);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary-cta:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        .fallback-line {
+            font-size: 13px;
+            color: var(--text-faint);
+            margin: 0;
+            line-height: 1.6;
+        }
+
+        .fallback-line a {
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        .fallback-line a:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 640px) {
+            .success-box { padding: 44px 26px 36px; }
+            .steps { grid-template-columns: 1fr; text-align: center; }
+            .step-icon { margin: 0 auto 12px auto; }
+            .brand-mark { top: 18px; left: 18px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="bg-photo" aria-hidden="true"></div>
+<div class="bg-overlay" aria-hidden="true"></div>
+<div class="confetti-layer" id="confettiLayer" aria-hidden="true"></div>
+
+<a href="/" class="brand-mark">
+    <img src="{% static 'images/logo.png' %}" alt="Global Smart Tourism Logo" class="brand-mark-logo"
+         onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+    <div class="brand-mark-icon"><i class="fa-solid fa-earth-asia"></i></div>
+    <span class="brand-mark-name">Global <em>Smart</em> Tourism</span>
+</a>
+
+<div class="success-box">
+    <div class="badge-wrap">
+        <div class="badge-glow" aria-hidden="true"></div>
+        <img src="{% static 'images/co-success.jpg' %}" alt="Message sent confirmation" class="badge-img">
+        <span class="badge-check"><i class="fa-solid fa-check"></i></span>
+    </div>
+
+    <span class="eyebrow">Message Received</span>
+    <h1>Your Message Has Been Sent</h1>
+    <p class="lead">
+        Thank you for contacting Global Smart Tourism. Our travel support team has received
+        your message and a specialist is already reviewing it.
+    </p>
+
+    <div class="ref-row">
+        <div class="ref-chip">
+            <span class="ref-label">Reference</span>
+            <span class="ref-value" id="refId">GST-000000</span>
+        </div>
+        <button class="copy-btn" id="copyBtn" onclick="copyRefId()">
+            <i class="fa-regular fa-copy"></i> Copy
+        </button>
+    </div>
+    <p class="submitted-on" id="submittedOn">&nbsp;</p>
+
+    <div class="steps">
+        <div class="step">
+            <div class="step-icon"><i class="fa-solid fa-envelope-circle-check"></i></div>
+            <h4>We review it</h4>
+            <p>A specialist reads through your request, usually within a few hours.</p>
+        </div>
+        <div class="step">
+            <div class="step-icon"><i class="fa-solid fa-headset"></i></div>
+            <h4>We reach out</h4>
+            <p>Expect a reply by email or phone within 24 hours.</p>
+        </div>
+        <div class="step">
+            <div class="step-icon"><i class="fa-solid fa-route"></i></div>
+            <h4>We help you plan</h4>
+            <p>From there, we'll tailor recommendations to your trip.</p>
+        </div>
+    </div>
+
+    <div class="response-chip"><i class="fa-regular fa-clock"></i> Typically replies within 24 hours</div>
+
+    <div class="cta-row">
+        <a href="/" class="btn-primary-cta">Return to Dashboard <i class="fa-solid fa-arrow-right"></i></a>
+        <a href="/hotels/" class="btn-secondary-cta">Browse Hotels</a>
+    </div>
+
+    <p class="fallback-line">
+        Need this sooner? Call <a href="tel:+910000000000">+91 00000 00000</a>
+        or email <a href="mailto:support@globalsmarttourism.example">support@globalsmarttourism.example</a>
+    </p>
+</div>
+
+<script>
+    // ---- Reference ID + timestamp ----
+    function generateRefId() {
+        const rand = Math.floor(100000 + Math.random() * 900000);
+        return 'GST-' + rand;
+    }
+
+    const refId = generateRefId();
+    document.getElementById('refId').textContent = refId;
+
+    const now = new Date();
+    document.getElementById('submittedOn').textContent =
+        'Submitted on ' + now.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+
+    function copyRefId() {
+        const btn = document.getElementById('copyBtn');
+        const text = document.getElementById('refId').textContent;
+
+        const showCopied = () => {
+            btn.classList.add('is-copied');
+            btn.innerHTML = '<i class="fa-solid fa-check"></i> Copied';
+            setTimeout(() => {
+                btn.classList.remove('is-copied');
+                btn.innerHTML = '<i class="fa-regular fa-copy"></i> Copy';
+            }, 1600);
+        };
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(showCopied).catch(() => {});
+        } else {
+            const temp = document.createElement('textarea');
+            temp.value = text;
+            document.body.appendChild(temp);
+            temp.select();
+            try { document.execCommand('copy'); showCopied(); } catch (e) {}
+            document.body.removeChild(temp);
+        }
+    }
+
+    // ---- Confetti burst on load ----
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (!reduceMotion) {
+        const colors = ['#C9A45C', '#F3EEE4', '#34C77B', '#DEC07F'];
+        const layer = document.getElementById('confettiLayer');
+        const pieceCount = 28;
+
+        for (let i = 0; i < pieceCount; i++) {
+            const piece = document.createElement('span');
+            piece.className = 'confetti-piece';
+
+            const angle = Math.random() * Math.PI * 2;
+            const distance = 120 + Math.random() * 180;
+            const tx = Math.cos(angle) * distance;
+            const ty = Math.sin(angle) * distance - 40;
+            const rot = (Math.random() * 720 - 360) + 'deg';
+            const delay = Math.random() * 0.15;
+            const color = colors[Math.floor(Math.random() * colors.length)];
+            const size = 6 + Math.random() * 6;
+
+            piece.style.setProperty('--tx', tx + 'px');
+            piece.style.setProperty('--ty', ty + 'px');
+            piece.style.setProperty('--rot', rot);
+            piece.style.background = color;
+            piece.style.width = size + 'px';
+            piece.style.height = size + 'px';
+            piece.style.animationDelay = delay + 's';
+
+            layer.appendChild(piece);
+        }
+
+        setTimeout(() => { layer.innerHTML = ''; }, 2200);
+    }
+</script>
+
+</body>
+</html>

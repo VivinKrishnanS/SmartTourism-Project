@@ -1,0 +1,2142 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Apply saved theme BEFORE paint — prevents flash -->
+    <script>
+        (function () {
+            var saved = localStorage.getItem('theme');
+            var theme = saved || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+            document.documentElement.setAttribute('data-theme', theme);
+        })();
+    </script>
+
+    <title>Dashboard | Global Smart Tourism</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@500;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js for analytics -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+
+    <style>
+        /* ════════════════════════════════════════════
+           TOKENS
+        ════════════════════════════════════════════ */
+        :root {
+            --ink:        #07111f;
+            --ink-soft:   #162032;
+            --navy:       #0f2d5e;
+            --ocean:      #1559c2;
+            --ocean-lite: #2d7ae8;
+            --teal:       #0d9488;
+            --gold:       #f0b429;
+            --gold-dim:   rgba(240,180,41,0.12);
+            --green:      #10b981;
+            --red:        #ef4444;
+            --amber:      #f59e0b;
+            --foam:       #f1f6fd;
+            --mist:       #e3edf9;
+            --white:      #ffffff;
+            --text:       #1e3048;
+            --muted:      #6e89ab;
+            --border:     #d5e3f5;
+            --heading:    var(--ink);
+            --ease:       cubic-bezier(0.22, 1, 0.36, 1);
+
+            --radius-sm: 10px;
+            --radius-md: 16px;
+            --radius-lg: 22px;
+
+            --shadow-card: 0 2px 16px rgba(7,17,31,0.06);
+            --shadow-hover: 0 16px 44px rgba(7,17,31,0.11);
+        }
+
+        [data-theme="dark"] {
+            --foam:    #0a1421;
+            --mist:    #16243b;
+            --white:   #121f33;
+            --text:    #ccdaf0;
+            --muted:   #84a1c5;
+            --border:  #243752;
+            --heading: #f3f7fe;
+
+            --shadow-card: 0 2px 16px rgba(0,0,0,0.35);
+            --shadow-hover: 0 16px 44px rgba(0,0,0,0.5);
+        }
+
+        *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--foam);
+            color: var(--text);
+            overflow-x: hidden;
+            padding-top: 72px;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .panel, .stat-card, .quick-btn, .dest-mini, .feat-card, .testi-card,
+        .data-table th, .data-table td, .activity-item, .top-pkg-item {
+            transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+        }
+
+        /* ════════════════════════════════════════════
+           NAVBAR
+        ════════════════════════════════════════════ */
+        .navbar {
+            position: fixed; top:0; left:0; width:100%; z-index:1000;
+            height: 72px;
+            background: rgba(7,17,31,0.97);
+            backdrop-filter: blur(20px) saturate(200%);
+            border-bottom: 1px solid rgba(255,255,255,0.055);
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 5%;
+        }
+
+        .brand {
+            display: flex; align-items: center; gap: 11px;
+            text-decoration: none;
+        }
+
+        .brand-logo { width: 36px; height: 36px; border-radius: 10px; object-fit: cover; }
+
+        .brand-icon-fallback {
+            width: 36px; height: 36px;
+            background: linear-gradient(135deg, var(--ocean), var(--ocean-lite));
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 16px; color: white;
+        }
+
+        .brand-name {
+            font-family: 'Syne', sans-serif;
+            color: #fff;
+            font-size: 18.5px; font-weight: 800;
+            letter-spacing: -0.4px;
+        }
+
+        .brand-name em { color: var(--gold); font-style: normal; }
+
+        .nav-links {
+            display: flex; list-style: none; align-items: center; gap: 3px;
+        }
+
+        .nav-links a {
+            color: rgba(255,255,255,0.62);
+            text-decoration: none;
+            font-size: 13px; font-weight: 500;
+            padding: 7px 13px;
+            border-radius: 8px;
+            border: 1px solid transparent;
+            transition: all 0.22s var(--ease);
+        }
+
+        .nav-links a:hover {
+            color: #fff;
+            background: rgba(255,255,255,0.07);
+            border-color: rgba(255,255,255,0.09);
+        }
+
+        .nav-links a.active {
+            color: var(--gold);
+            background: var(--gold-dim);
+            border-color: rgba(240,180,41,0.28);
+        }
+
+        .nav-links a.logout {
+            color: #f87171;
+            background: rgba(239,68,68,0.1);
+            border-color: rgba(239,68,68,0.22);
+        }
+
+        .nav-links a.logout:hover {
+            background: #ef4444; border-color: #ef4444; color: #fff;
+        }
+
+        .theme-toggle-btn {
+            width: 34px; height: 34px;
+            border-radius: 9px;
+            background: rgba(255,255,255,0.07);
+            border: 1px solid rgba(255,255,255,0.12);
+            color: rgba(255,255,255,0.75);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.22s var(--ease);
+        }
+
+        .theme-toggle-btn:hover {
+            background: var(--ocean);
+            border-color: var(--ocean);
+            color: #fff;
+        }
+
+        /* Hamburger */
+        #hamburger {
+            display: none;
+            background: rgba(255,255,255,0.07);
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 9px;
+            width: 34px; height: 34px;
+            align-items: center; justify-content: center;
+            cursor: pointer;
+            color: rgba(255,255,255,0.75);
+            font-size: 15px;
+        }
+
+        /* ════════════════════════════════════════════
+           MOBILE NAV
+        ════════════════════════════════════════════ */
+        #mobile-nav {
+            display: none;
+            position: fixed;
+            top: 72px; left: 0; right: 0;
+            background: rgba(7,17,31,0.97);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255,255,255,0.07);
+            z-index: 999;
+            padding: 20px 5% 28px;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        #mobile-nav.open { display: flex; }
+
+        #mobile-nav a {
+            color: rgba(255,255,255,0.65);
+            text-decoration: none;
+            font-size: 14px; font-weight: 500;
+            padding: 10px 12px;
+            border-radius: 9px;
+            transition: background 0.2s, color 0.2s;
+        }
+
+        #mobile-nav a:hover { background: rgba(255,255,255,0.07); color: #fff; }
+        #mobile-nav a.active { color: var(--gold); background: var(--gold-dim); }
+        #mobile-nav a.logout { color: #f87171; margin-top: 8px; }
+
+        /* ════════════════════════════════════════════
+           HERO
+        ════════════════════════════════════════════ */
+        .hero {
+            position: relative;
+            background: var(--ink);
+            overflow: hidden;
+            min-height: 520px;
+            display: flex; align-items: center;
+            padding: 80px 5%;
+        }
+
+        .hero-bg {
+            position: absolute; inset: 0;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            opacity: 0.12;
+            pointer-events: none;
+        }
+
+        .hero-bg-img { height: 100%; object-fit: cover; filter: saturate(1.4); }
+
+        .hero-veil {
+            position: absolute; inset: 0;
+            background: linear-gradient(
+                105deg,
+                rgba(7,17,31,0.97) 0%,
+                rgba(7,17,31,0.82) 40%,
+                rgba(15,45,94,0.6) 100%
+            );
+            pointer-events: none;
+        }
+
+        .orb {
+            position: absolute; border-radius: 50%;
+            filter: blur(90px); pointer-events: none;
+            animation: orb-drift 12s ease-in-out infinite alternate;
+        }
+
+        .o1 { width:480px; height:480px; top:-150px; left:-100px;
+              background: radial-gradient(circle, rgba(21,89,194,0.38) 0%, transparent 70%); }
+        .o2 { width:360px; height:360px; bottom:-120px; right:5%;
+              background: radial-gradient(circle, rgba(240,180,41,0.2) 0%, transparent 70%);
+              animation-duration: 15s; animation-direction: alternate-reverse; }
+        .o3 { width:260px; height:260px; top:40px; right:28%;
+              background: radial-gradient(circle, rgba(13,148,136,0.18) 0%, transparent 70%);
+              animation-duration: 9s; }
+
+        @keyframes orb-drift {
+            from { transform: translate(0,0) scale(1); }
+            to   { transform: translate(28px,22px) scale(1.07); }
+        }
+
+        .hero-inner { position: relative; z-index: 2; max-width: 660px; }
+
+        .hero-pill {
+            display: inline-flex; align-items: center; gap: 8px;
+            background: rgba(240,180,41,0.12);
+            border: 1px solid rgba(240,180,41,0.32);
+            color: var(--gold);
+            font-size: 11px; font-weight: 700;
+            letter-spacing: 1.8px; text-transform: uppercase;
+            padding: 5px 14px; border-radius: 100px;
+            margin-bottom: 22px;
+        }
+
+        .hero h1 {
+            font-family: 'Syne', sans-serif;
+            font-size: clamp(32px, 4.8vw, 58px);
+            font-weight: 800; color: #fff;
+            letter-spacing: -2px; line-height: 1.08;
+            margin-bottom: 18px;
+        }
+
+        .hero h1 em { font-style: normal; color: var(--gold); }
+
+        .hero-sub {
+            color: rgba(255,255,255,0.52);
+            font-size: 16px; line-height: 1.75;
+            margin-bottom: 36px;
+            max-width: 520px;
+        }
+
+        .hero-actions { display: flex; gap: 14px; flex-wrap: wrap; }
+
+        .btn-primary {
+            display: inline-flex; align-items: center; gap: 8px;
+            background: var(--ocean);
+            color: #fff !important; text-decoration: none;
+            font-size: 14px; font-weight: 600;
+            padding: 13px 26px; border-radius: 11px;
+            transition: background 0.22s var(--ease), box-shadow 0.22s, transform 0.2s;
+        }
+
+        .btn-primary:hover {
+            background: var(--ocean-lite);
+            box-shadow: 0 8px 26px rgba(21,89,194,0.38);
+            transform: translateY(-2px);
+        }
+
+        .btn-ghost {
+            display: inline-flex; align-items: center; gap: 8px;
+            background: rgba(255,255,255,0.07);
+            border: 1px solid rgba(255,255,255,0.15);
+            color: rgba(255,255,255,0.85) !important; text-decoration: none;
+            font-size: 14px; font-weight: 600;
+            padding: 13px 26px; border-radius: 11px;
+            transition: all 0.22s var(--ease);
+        }
+
+        .btn-ghost:hover {
+            background: rgba(255,255,255,0.12);
+            border-color: rgba(255,255,255,0.25);
+            color: #fff !important;
+        }
+
+        .hero-float {
+            position: absolute; right: 5%; top: 50%;
+            transform: translateY(-50%);
+            z-index: 2;
+            display: flex; flex-direction: column; gap: 14px;
+        }
+
+        .float-card {
+            background: rgba(255,255,255,0.06);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: var(--radius-md);
+            padding: 16px 20px;
+            min-width: 170px;
+            transition: transform 0.3s var(--ease);
+        }
+
+        .float-card:hover { transform: translateX(-4px); }
+
+        .float-label {
+            font-size: 11px; font-weight: 600;
+            color: rgba(255,255,255,0.42);
+            text-transform: uppercase; letter-spacing: 1px;
+            margin-bottom: 4px;
+        }
+
+        .float-val {
+            font-family: 'Syne', sans-serif;
+            font-size: 26px; font-weight: 800; color: #fff;
+        }
+
+        .float-val span { color: var(--gold); }
+        .float-sub { font-size: 12px; color: rgba(255,255,255,0.38); margin-top: 2px; }
+
+        /* ════════════════════════════════════════════
+           STATS
+        ════════════════════════════════════════════ */
+        .stats-section {
+            padding: 52px 5% 0;
+            max-width: 1400px; margin: 0 auto;
+        }
+
+        .section-eyebrow {
+            font-size: 11px; font-weight: 700;
+            letter-spacing: 1.6px; text-transform: uppercase;
+            color: var(--ocean);
+            margin-bottom: 6px;
+        }
+
+        .section-title {
+            font-family: 'Syne', sans-serif;
+            font-size: 24px; font-weight: 800;
+            color: var(--heading); letter-spacing: -0.5px;
+            margin-bottom: 26px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 18px;
+        }
+
+        .stat-card {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 22px 20px;
+            box-shadow: var(--shadow-card);
+            position: relative; overflow: hidden;
+            transition: transform 0.3s var(--ease), box-shadow 0.3s,
+                        background-color 0.3s ease, border-color 0.3s ease;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute; top:0; left:0; right:0;
+            height: 3px; border-radius: 3px 3px 0 0;
+        }
+
+        .stat-card.blue::before   { background: linear-gradient(90deg, var(--ocean), var(--ocean-lite)); }
+        .stat-card.teal::before   { background: linear-gradient(90deg, var(--teal), #14b8a6); }
+        .stat-card.gold::before   { background: linear-gradient(90deg, #d97706, var(--gold)); }
+        .stat-card.green::before  { background: linear-gradient(90deg, #059669, var(--green)); }
+        .stat-card.purple::before { background: linear-gradient(90deg, #7c3aed, #a78bfa); }
+
+        .stat-card:hover { transform: translateY(-5px); box-shadow: var(--shadow-hover); }
+
+        .stat-icon {
+            width: 42px; height: 42px; border-radius: 11px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 17px; margin-bottom: 14px;
+        }
+
+        .stat-card.blue   .stat-icon { background: rgba(21,89,194,0.1);  color: var(--ocean); }
+        .stat-card.teal   .stat-icon { background: rgba(13,148,136,0.1); color: var(--teal); }
+        .stat-card.gold   .stat-icon { background: rgba(240,180,41,0.1); color: #d97706; }
+        .stat-card.green  .stat-icon { background: rgba(16,185,129,0.1); color: var(--green); }
+        .stat-card.purple .stat-icon { background: rgba(124,58,237,0.1); color: #7c3aed; }
+
+        .stat-num {
+            font-family: 'Syne', sans-serif;
+            font-size: 30px; font-weight: 800;
+            color: var(--heading); letter-spacing: -1px;
+            line-height: 1; margin-bottom: 5px;
+        }
+
+        .stat-label { font-size: 12.5px; color: var(--muted); font-weight: 500; }
+
+        .stat-trend {
+            position: absolute; top: 18px; right: 18px;
+            font-size: 11.5px; font-weight: 700;
+            padding: 3px 8px; border-radius: 100px;
+        }
+
+        .trend-up   { background: rgba(16,185,129,0.1); color: var(--green); }
+        .trend-down { background: rgba(239,68,68,0.1);  color: var(--red); }
+
+        /* ════════════════════════════════════════════
+           MAIN GRID
+        ════════════════════════════════════════════ */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 320px;
+            gap: 24px;
+            max-width: 1400px; margin: 0 auto;
+            padding: 40px 5%;
+        }
+
+        .main-left  { display: flex; flex-direction: column; gap: 30px; }
+        .main-right { display: flex; flex-direction: column; gap: 24px; }
+
+        /* ── Panel ── */
+        .panel {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-card);
+            overflow: hidden;
+        }
+
+        .panel-head {
+            padding: 20px 24px 0;
+            display: flex; align-items: center; justify-content: space-between;
+        }
+
+        .panel-head h3 {
+            font-family: 'Syne', sans-serif;
+            font-size: 17px; font-weight: 700;
+            color: var(--heading);
+        }
+
+        .panel-head a, .panel-link {
+            font-size: 13px; font-weight: 600;
+            color: var(--ocean); text-decoration: none;
+            display: flex; align-items: center; gap: 4px;
+            transition: color 0.2s;
+        }
+
+        .panel-head a:hover, .panel-link:hover { color: var(--ocean-lite); }
+
+        /* ── Quick actions ── */
+        .quick-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+            padding: 20px 24px 24px;
+        }
+
+        .quick-btn {
+            display: flex; flex-direction: column; align-items: center;
+            gap: 10px; text-decoration: none;
+            padding: 18px 10px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border);
+            background: var(--foam);
+            transition: all 0.25s var(--ease);
+            text-align: center;
+        }
+
+        .quick-btn:hover {
+            background: var(--ocean);
+            border-color: var(--ocean);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 22px rgba(21,89,194,0.25);
+        }
+
+        .quick-btn:hover .quick-icon { background: rgba(255,255,255,0.2); color: #fff; }
+        .quick-btn:hover .quick-label { color: #fff; }
+
+        .quick-icon {
+            width: 44px; height: 44px; border-radius: 12px;
+            background: rgba(21,89,194,0.09);
+            color: var(--ocean);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 18px; transition: all 0.25s;
+        }
+
+        .quick-label { font-size: 12px; font-weight: 600; color: var(--text); transition: color 0.25s; }
+
+        /* ── Analytics chart panel ── */
+        .chart-wrap {
+            padding: 16px 24px 24px;
+            position: relative;
+            height: 240px;
+        }
+
+        /* ── Mini KPI row ── */
+        .mini-kpi-row {
+            display: flex; gap: 0;
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+            margin: 12px 0 0;
+        }
+
+        .mini-kpi {
+            flex: 1; padding: 14px 16px; text-align: center;
+            border-right: 1px solid var(--border);
+        }
+
+        .mini-kpi:last-child { border-right: none; }
+
+        .mini-kpi-val {
+            font-family: 'Syne', sans-serif;
+            font-size: 20px; font-weight: 800;
+            color: var(--heading); letter-spacing: -0.5px;
+        }
+
+        .mini-kpi-label { font-size: 11px; color: var(--muted); font-weight: 500; margin-top: 3px; }
+
+        /* ── Destinations ── */
+        .dest-scroll {
+            display: grid; grid-template-columns: repeat(3, 1fr);
+            gap: 14px; padding: 20px 24px 24px;
+        }
+
+        .dest-card {
+            position: relative; border-radius: var(--radius-md);
+            overflow: hidden; height: 160px; cursor: pointer;
+        }
+
+        .dest-card img {
+            width: 100%; height: 100%; object-fit: cover;
+            transition: transform 0.5s var(--ease);
+        }
+
+        .dest-card:hover img { transform: scale(1.08); }
+
+        .dest-overlay {
+            position: absolute; inset: 0;
+            background: linear-gradient(to top, rgba(7,17,31,0.75) 0%, transparent 55%);
+        }
+
+        .dest-name {
+            position: absolute; bottom: 12px; left: 12px;
+            font-family: 'Syne', sans-serif;
+            color: #fff; font-size: 15px; font-weight: 700;
+        }
+
+        .dest-tag {
+            position: absolute; top: 10px; right: 10px;
+            background: rgba(7,17,31,0.55); backdrop-filter: blur(6px);
+            border: 1px solid rgba(255,255,255,0.12);
+            color: rgba(255,255,255,0.88);
+            font-size: 10px; font-weight: 700;
+            text-transform: uppercase; letter-spacing: 0.8px;
+            padding: 3px 9px; border-radius: 100px;
+        }
+
+        .dest-more-grid {
+            display: grid; grid-template-columns: repeat(6, 1fr);
+            gap: 10px; padding: 0 24px 24px;
+        }
+
+        .dest-mini {
+            position: relative; border-radius: 12px;
+            overflow: hidden; height: 90px; cursor: pointer;
+        }
+
+        .dest-mini img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s var(--ease); }
+        .dest-mini:hover img { transform: scale(1.1); }
+
+        .dest-mini-veil {
+            position: absolute; inset: 0;
+            background: rgba(7,17,31,0.45);
+            display: flex; align-items: flex-end; padding: 7px 8px;
+        }
+
+        .dest-mini-name { color: #fff; font-size: 10.5px; font-weight: 700; }
+
+        /* ── Data tables ── */
+        .data-table-wrap { overflow-x: auto; }
+
+        .data-table { width: 100%; border-collapse: collapse; }
+
+        .data-table th {
+            padding: 11px 16px; text-align: left;
+            font-size: 11px; font-weight: 700;
+            color: var(--muted); text-transform: uppercase; letter-spacing: 0.9px;
+            border-bottom: 1px solid var(--border);
+            background: var(--foam); white-space: nowrap;
+        }
+
+        .data-table td {
+            padding: 13px 16px; font-size: 13.5px; color: var(--text);
+            border-bottom: 1px solid var(--mist); vertical-align: middle;
+        }
+
+        .data-table tbody tr:last-child td { border-bottom: none; }
+        .data-table tbody tr { transition: background 0.18s; }
+        .data-table tbody tr:hover { background: var(--foam); }
+
+        .avatar {
+            width: 32px; height: 32px; border-radius: 50%;
+            display: inline-flex; align-items: center; justify-content: center;
+            font-size: 12px; font-weight: 700; color: #fff;
+            margin-right: 8px; vertical-align: middle; flex-shrink: 0;
+        }
+
+        .avatar.blue   { background: linear-gradient(135deg, var(--ocean), var(--ocean-lite)); }
+        .avatar.teal   { background: linear-gradient(135deg, var(--teal), #14b8a6); }
+        .avatar.purple { background: linear-gradient(135deg, #7c3aed, #a78bfa); }
+        .avatar.green  { background: linear-gradient(135deg, #059669, var(--green)); }
+        .avatar.gold   { background: linear-gradient(135deg, #d97706, var(--gold)); }
+
+        .name-cell { display: flex; align-items: center; }
+
+        .badge {
+            display: inline-block; padding: 3px 10px;
+            border-radius: 100px; font-size: 11.5px; font-weight: 700;
+        }
+
+        .badge-confirmed { background: rgba(16,185,129,0.1); color: #059669; }
+        .badge-pending   { background: rgba(245,158,11,0.12); color: #b45309; }
+        .badge-cancelled { background: rgba(239,68,68,0.1);  color: #dc2626; }
+
+        /* status dot */
+        .status-dot {
+            display: inline-block; width: 7px; height: 7px;
+            border-radius: 50%; margin-right: 6px; vertical-align: middle;
+        }
+
+        .dot-confirmed { background: var(--green); }
+        .dot-pending   { background: var(--amber); }
+        .dot-cancelled { background: var(--red); }
+
+        /* ── Info chips ── */
+        .info-strip {
+            display: grid; grid-template-columns: repeat(3, 1fr);
+            gap: 14px; padding: 0 24px 24px;
+        }
+
+        .info-chip {
+            background: var(--foam); border: 1px solid var(--border);
+            border-radius: 12px; padding: 14px 16px;
+            display: flex; align-items: center; gap: 12px;
+            transition: background-color 0.3s;
+        }
+
+        [data-theme="dark"] .info-chip { background: var(--mist); }
+
+        .info-chip-icon {
+            width: 36px; height: 36px; border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 15px; flex-shrink: 0;
+        }
+
+        .info-chip-text .ic-label { font-size: 11px; color: var(--muted); font-weight: 500; }
+        .info-chip-text .ic-val   { font-size: 14px; font-weight: 700; color: var(--heading); margin-top: 2px; }
+
+        /* ── Sidebar widgets ── */
+        .activity-list { padding: 14px 20px 20px; }
+
+        .activity-item {
+            display: flex; gap: 12px; align-items: flex-start;
+            padding: 11px 0; border-bottom: 1px solid var(--mist);
+        }
+
+        .activity-item:last-child { border-bottom: none; }
+
+        .act-dot {
+            width: 34px; height: 34px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 13px; flex-shrink: 0; margin-top: 1px;
+        }
+
+        .act-dot.booking  { background: rgba(21,89,194,0.1);  color: var(--ocean); }
+        .act-dot.payment  { background: rgba(16,185,129,0.1); color: var(--green); }
+        .act-dot.customer { background: rgba(124,58,237,0.1); color: #7c3aed; }
+        .act-dot.alert    { background: rgba(245,158,11,0.1); color: var(--amber); }
+
+        [data-theme="dark"] .act-dot.booking  { background: rgba(21,89,194,0.2); }
+        [data-theme="dark"] .act-dot.payment  { background: rgba(16,185,129,0.2); }
+        [data-theme="dark"] .act-dot.customer { background: rgba(124,58,237,0.2); }
+        [data-theme="dark"] .act-dot.alert    { background: rgba(245,158,11,0.2); }
+
+        .act-text { flex: 1; }
+        .act-text p { font-size: 13px; color: var(--text); line-height: 1.5; }
+        .act-text p strong { font-weight: 600; }
+        .act-time { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+        /* ── Revenue widget ── */
+        .rev-widget { padding: 20px; }
+
+        .rev-total {
+            font-family: 'Syne', sans-serif;
+            font-size: 32px; font-weight: 800; color: var(--heading);
+            letter-spacing: -1px; margin-bottom: 4px;
+        }
+
+        .rev-label { font-size: 12px; color: var(--muted); font-weight: 500; }
+
+        .rev-bar-wrap { margin-top: 18px; display: flex; flex-direction: column; gap: 12px; }
+
+        .rev-bar-row { display: flex; flex-direction: column; gap: 5px; }
+
+        .rev-bar-top { display: flex; justify-content: space-between; align-items: center; }
+        .rev-bar-dest { font-size: 12.5px; font-weight: 600; color: var(--text); }
+        .rev-bar-pct  { font-size: 12px; font-weight: 700; color: var(--muted); }
+
+        .rev-bar-track {
+            height: 6px; background: var(--mist); border-radius: 100px; overflow: hidden;
+        }
+
+        [data-theme="dark"] .rev-bar-track { background: var(--border); }
+
+        .rev-bar-fill {
+            height: 100%; border-radius: 100px;
+            width: 0%;
+            transition: width 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* ── Top packages ── */
+        .top-pkg-list { padding: 10px 20px 18px; }
+
+        .top-pkg-item {
+            display: flex; align-items: center; gap: 12px;
+            padding: 11px 0; border-bottom: 1px solid var(--mist);
+        }
+
+        .top-pkg-item:last-child { border-bottom: none; }
+
+        .pkg-rank {
+            font-family: 'Syne', sans-serif;
+            font-size: 18px; font-weight: 800; color: var(--border);
+            width: 28px; flex-shrink: 0; text-align: center;
+        }
+
+        .pkg-thumb { width: 44px; height: 44px; border-radius: 10px; object-fit: cover; flex-shrink: 0; }
+
+        .pkg-info { flex: 1; min-width: 0; }
+        .pkg-info-name { font-size: 13px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .pkg-info-sub  { font-size: 11.5px; color: var(--muted); margin-top: 1px; }
+
+        .pkg-price {
+            font-family: 'Syne', sans-serif;
+            font-size: 13px; font-weight: 800;
+            color: var(--ocean); white-space: nowrap;
+        }
+
+        /* ── Features ── */
+        .features-section {
+            background: var(--white);
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+            padding: 52px 5%;
+            transition: background-color 0.3s, border-color 0.3s;
+        }
+
+        .features-inner { max-width: 1400px; margin: 0 auto; }
+
+        .features-grid {
+            display: grid; grid-template-columns: repeat(4, 1fr);
+            gap: 28px; margin-top: 32px;
+        }
+
+        .feat-card {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 28px 22px;
+            transition: transform 0.3s var(--ease), box-shadow 0.3s, border-color 0.3s,
+                        background-color 0.3s;
+        }
+
+        .feat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-hover);
+            border-color: rgba(21,89,194,0.22);
+        }
+
+        .feat-icon {
+            width: 50px; height: 50px; border-radius: 13px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 20px; margin-bottom: 16px;
+        }
+
+        .feat-icon.blue   { background: rgba(21,89,194,0.09);  color: var(--ocean); }
+        .feat-icon.teal   { background: rgba(13,148,136,0.09); color: var(--teal); }
+        .feat-icon.gold   { background: rgba(240,180,41,0.1);  color: #c87f00; }
+        .feat-icon.green  { background: rgba(16,185,129,0.1);  color: var(--green); }
+        .feat-icon.purple { background: rgba(124,58,237,0.1);  color: #7c3aed; }
+        .feat-icon.red    { background: rgba(239,68,68,0.1);   color: var(--red); }
+
+        .feat-title {
+            font-family: 'Syne', sans-serif;
+            font-size: 16px; font-weight: 700; color: var(--heading);
+            margin-bottom: 9px;
+        }
+
+        .feat-desc { font-size: 13.5px; color: var(--muted); line-height: 1.7; }
+
+        /* ── Testimonials ── */
+        .testi-section { padding: 56px 5%; max-width: 1400px; margin: 0 auto; }
+
+        .testi-grid {
+            display: grid; grid-template-columns: repeat(3, 1fr);
+            gap: 22px; margin-top: 30px;
+        }
+
+        .testi-card {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 26px;
+            box-shadow: var(--shadow-card);
+            transition: transform 0.3s var(--ease), box-shadow 0.3s,
+                        background-color 0.3s, border-color 0.3s;
+        }
+
+        .testi-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-hover); }
+
+        .testi-stars { color: var(--gold); font-size: 13px; margin-bottom: 14px; letter-spacing: 2px; }
+
+        .testi-text {
+            font-size: 14px; color: var(--text); line-height: 1.72;
+            margin-bottom: 20px; font-style: italic;
+        }
+
+        .testi-author { display: flex; align-items: center; gap: 11px; }
+
+        .testi-avatar {
+            width: 40px; height: 40px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 14px; font-weight: 700; color: #fff;
+        }
+
+        .testi-name { font-size: 13.5px; font-weight: 700; color: var(--heading); }
+        .testi-loc  { font-size: 12px; color: var(--muted); margin-top: 1px; }
+
+        /* ── CTA Banner ── */
+        .cta-banner {
+            margin: 0 5% 60px;
+            background: linear-gradient(120deg, var(--ink-soft) 0%, var(--navy) 100%);
+            border-radius: var(--radius-lg);
+            padding: 52px;
+            display: flex; align-items: center; justify-content: space-between;
+            gap: 30px; overflow: hidden; position: relative;
+            max-width: 1400px;
+        }
+
+        .cta-banner::before {
+            content: '';
+            position: absolute; top: -60px; right: 80px;
+            width: 300px; height: 300px; border-radius: 50%;
+            background: radial-gradient(circle, rgba(240,180,41,0.14) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .cta-text { position: relative; z-index: 1; }
+
+        .cta-text h2 {
+            font-family: 'Syne', sans-serif;
+            font-size: 26px; font-weight: 800; color: #fff;
+            letter-spacing: -0.5px; margin-bottom: 8px;
+        }
+
+        .cta-text p { font-size: 14.5px; color: rgba(255,255,255,0.52); }
+
+        .cta-form { display: flex; gap: 10px; position: relative; z-index: 1; }
+
+        .cta-form input {
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 10px; padding: 13px 18px;
+            color: #fff; font-family: 'Inter', sans-serif;
+            font-size: 14px; outline: none; width: 260px;
+            transition: border-color 0.22s, background 0.22s;
+        }
+
+        .cta-form input::placeholder { color: rgba(255,255,255,0.32); }
+        .cta-form input:focus { border-color: var(--ocean-lite); background: rgba(255,255,255,0.12); }
+
+        .cta-form button {
+            background: var(--gold); color: var(--ink);
+            border: none; cursor: pointer;
+            font-family: 'Inter', sans-serif;
+            font-size: 14px; font-weight: 700;
+            padding: 13px 22px; border-radius: 10px;
+            transition: background 0.22s, transform 0.2s;
+            white-space: nowrap;
+        }
+
+        .cta-form button:hover { background: #fbbf24; transform: translateY(-1px); }
+
+        /* ── Footer ── */
+        footer { background: var(--ink); border-top: 1px solid rgba(255,255,255,0.05); }
+
+        .footer-top {
+            display: grid; grid-template-columns: 1.6fr 1fr 1fr 1fr;
+            gap: 40px; padding: 52px 5% 40px;
+            max-width: 1400px; margin: 0 auto;
+        }
+
+        .footer-brand h3 {
+            font-family: 'Syne', sans-serif;
+            color: #fff; font-size: 18px; font-weight: 800;
+            letter-spacing: -0.3px; margin-bottom: 12px;
+        }
+
+        .footer-brand h3 em { color: var(--gold); font-style: normal; }
+
+        .footer-brand p {
+            font-size: 13.5px; color: rgba(255,255,255,0.38);
+            line-height: 1.7; max-width: 260px; margin-bottom: 20px;
+        }
+
+        .social-links { display: flex; gap: 10px; }
+
+        .social-btn {
+            width: 36px; height: 36px; border-radius: 9px;
+            background: rgba(255,255,255,0.07);
+            border: 1px solid rgba(255,255,255,0.1);
+            display: flex; align-items: center; justify-content: center;
+            color: rgba(255,255,255,0.55); font-size: 14px;
+            text-decoration: none; transition: all 0.22s;
+        }
+
+        .social-btn:hover { background: var(--ocean); border-color: var(--ocean); color: #fff; }
+
+        .footer-col h4 {
+            font-family: 'Syne', sans-serif;
+            color: rgba(255,255,255,0.7);
+            font-size: 12px; font-weight: 700;
+            text-transform: uppercase; letter-spacing: 1.2px;
+            margin-bottom: 16px;
+        }
+
+        .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 9px; }
+
+        .footer-col ul li a {
+            color: rgba(255,255,255,0.38);
+            text-decoration: none; font-size: 13.5px; transition: color 0.2s;
+        }
+
+        .footer-col ul li a:hover { color: rgba(255,255,255,0.8); }
+
+        .footer-bottom {
+            border-top: 1px solid rgba(255,255,255,0.06);
+            padding: 20px 5%;
+            max-width: 1400px; margin: 0 auto;
+            display: flex; align-items: center; justify-content: space-between;
+            font-size: 12.5px; color: rgba(255,255,255,0.28);
+        }
+
+        .footer-bottom a { color: rgba(255,255,255,0.4); text-decoration: none; }
+        .footer-bottom a:hover { color: rgba(255,255,255,0.7); }
+
+        /* ── Scroll reveal ── */
+        .reveal-ready {
+            opacity: 0; transform: translateY(22px);
+            transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+                        transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .reveal-ready.revealed { opacity: 1; transform: none; }
+
+        .stats-grid .stat-card:nth-child(2)  { transition-delay: 0.07s; }
+        .stats-grid .stat-card:nth-child(3)  { transition-delay: 0.14s; }
+        .stats-grid .stat-card:nth-child(4)  { transition-delay: 0.21s; }
+        .stats-grid .stat-card:nth-child(5)  { transition-delay: 0.28s; }
+        .features-grid .feat-card:nth-child(2) { transition-delay: 0.08s; }
+        .features-grid .feat-card:nth-child(3) { transition-delay: 0.16s; }
+        .features-grid .feat-card:nth-child(4) { transition-delay: 0.24s; }
+        .testi-grid .testi-card:nth-child(2)   { transition-delay: 0.1s; }
+        .testi-grid .testi-card:nth-child(3)   { transition-delay: 0.2s; }
+
+        /* ── Scrollbar ── */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 100px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+
+        ::selection { background: rgba(21,89,194,0.25); color: inherit; }
+        :focus-visible { outline: 2px solid var(--ocean); outline-offset: 2px; border-radius: 4px; }
+
+        /* ── Responsive ── */
+        @media (max-width: 1100px) {
+            .stats-grid { grid-template-columns: repeat(3, 1fr); }
+            .main-grid  { grid-template-columns: 1fr; }
+            .main-right { display: grid; grid-template-columns: repeat(2, 1fr); }
+            .hero-float { display: none; }
+            .features-grid { grid-template-columns: repeat(2, 1fr); }
+            .footer-top { grid-template-columns: 1fr 1fr; }
+        }
+
+        @media (max-width: 720px) {
+            .stats-grid     { grid-template-columns: repeat(2, 1fr); }
+            .quick-grid     { grid-template-columns: repeat(2, 1fr); }
+            .dest-scroll    { grid-template-columns: repeat(2, 1fr); }
+            .dest-more-grid { grid-template-columns: repeat(3, 1fr); }
+            .testi-grid     { grid-template-columns: 1fr; }
+            .features-grid  { grid-template-columns: 1fr; }
+            .cta-banner     { flex-direction: column; padding: 36px 28px; }
+            .cta-form       { flex-direction: column; width: 100%; }
+            .cta-form input { width: 100%; }
+            .footer-top     { grid-template-columns: 1fr; }
+            .hero h1        { letter-spacing: -1px; }
+            .nav-links      { display: none; }
+            #hamburger      { display: flex; }
+            .info-strip     { grid-template-columns: 1fr; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .orb { animation: none; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+    <a href="/" class="brand">
+        <img src="{% static 'images/logo.png' %}" alt="Logo" class="brand-logo"
+             onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+        <div class="brand-icon-fallback" style="display:none;">
+            <i class="fa-solid fa-earth-asia"></i>
+        </div>
+        <span class="brand-name">Global <em>Smart</em> Tourism</span>
+    </a>
+
+    <ul class="nav-links">
+        <li><a href="/dashboard/" class="active">Dashboard</a></li>
+        <li><a href="/packages/">Packages</a></li>
+        <li><a href="/hotels/">Hotels</a></li>
+        <li><a href="/gallery/">Gallery</a></li>
+        <li><a href="/about/">About</a></li>
+        <li><a href="/services/">Services</a></li>
+        <li><a href="/contact/">Contact</a></li>
+        <li><a href="/logout/" class="logout">Logout</a></li>
+        <li>
+            <button id="theme-toggle" class="theme-toggle-btn" type="button" aria-label="Toggle dark mode">
+                <i id="theme-icon" class="fa-solid fa-moon"></i>
+            </button>
+        </li>
+    </ul>
+
+    <!-- mobile row -->
+    <div style="display:flex;align-items:center;gap:8px;">
+        <button id="theme-toggle-mobile" class="theme-toggle-btn" type="button" aria-label="Toggle dark mode" style="display:none;">
+            <i id="theme-icon-mobile" class="fa-solid fa-moon"></i>
+        </button>
+        <button id="hamburger" aria-label="Open menu" aria-expanded="false">
+            <i class="fa-solid fa-bars"></i>
+        </button>
+    </div>
+</nav>
+
+<!-- MOBILE NAV OVERLAY -->
+<div id="mobile-nav">
+    <a href="/dashboard/" class="active">Dashboard</a>
+    <a href="/packages/">Packages</a>
+    <a href="/hotels/">Hotels</a>
+    <a href="/gallery/">Gallery</a>
+    <a href="/about/">About</a>
+    <a href="/services/">Services</a>
+    <a href="/contact/">Contact</a>
+    <a href="/logout/" class="logout">Logout</a>
+</div>
+
+
+<!-- HERO -->
+<section class="hero">
+    <div class="hero-bg">
+        <img class="hero-bg-img" src="{% static 'images/goa.jpg' %}"     alt="" onerror="this.src='https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?w=400'">
+        <img class="hero-bg-img" src="{% static 'images/kerala.jpg' %}"  alt="" onerror="this.src='https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?w=400'">
+        <img class="hero-bg-img" src="{% static 'images/dubai.jpg' %}"   alt="" onerror="this.src='https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=400'">
+        <img class="hero-bg-img" src="{% static 'images/maldives.jpg' %}" alt="" onerror="this.src='https://images.unsplash.com/photo-1514282401047-d79a71a590e8?w=400'">
+    </div>
+    <div class="hero-veil"></div>
+    <div class="orb o1"></div>
+    <div class="orb o2"></div>
+    <div class="orb o3"></div>
+
+    <div class="hero-inner">
+        <div class="hero-pill">
+            <i class="fa-solid fa-compass"></i>
+            Premium Travel Management
+        </div>
+
+        <h1>Explore The World<br>With <em>Smart</em> Tourism</h1>
+
+        <p class="hero-sub">
+            Discover destinations, manage bookings, explore partner hotels,
+            and deliver premium global travel — all from one intelligent platform.
+        </p>
+
+        <div class="hero-actions">
+            <a href="/packages/" class="btn-primary">
+                <i class="fa-solid fa-map-location-dot"></i>
+                Explore Packages
+            </a>
+            <a href="/bookings/" class="btn-ghost">
+                <i class="fa-solid fa-calendar-check"></i>
+                View Bookings
+            </a>
+        </div>
+    </div>
+
+    <div class="hero-float">
+        <div class="float-card">
+            <div class="float-label">Total Revenue</div>
+            <div class="float-val">₹<span>{{ total_revenue }}</span></div>
+            <div class="float-sub">All-time earnings</div>
+        </div>
+        <div class="float-card">
+            <div class="float-label">Active Bookings</div>
+            <div class="float-val"><span>{{ booking_count }}</span></div>
+            <div class="float-sub">Confirmed this month</div>
+        </div>
+        <div class="float-card">
+            <div class="float-label">Destinations</div>
+            <div class="float-val"><span>{{ package_count }}</span></div>
+            <div class="float-sub">Curated packages live</div>
+        </div>
+    </div>
+</section>
+
+
+<!-- KPI STATS -->
+<div class="stats-section">
+    <p class="section-eyebrow">Live Overview</p>
+    <h2 class="section-title">Platform At a Glance</h2>
+
+    <div class="stats-grid">
+        <div class="stat-card blue">
+            <div class="stat-icon"><i class="fa-solid fa-users"></i></div>
+            <span class="stat-trend trend-up">↑ 12%</span>
+            <div class="stat-num">{{ customer_count }}</div>
+            <div class="stat-label">Total Customers</div>
+        </div>
+        <div class="stat-card teal">
+            <div class="stat-icon"><i class="fa-solid fa-map-location-dot"></i></div>
+            <span class="stat-trend trend-up">↑ 4</span>
+            <div class="stat-num">{{ package_count }}</div>
+            <div class="stat-label">Tour Packages</div>
+        </div>
+        <div class="stat-card gold">
+            <div class="stat-icon"><i class="fa-solid fa-calendar-check"></i></div>
+            <span class="stat-trend trend-up">↑ 8%</span>
+            <div class="stat-num">{{ booking_count }}</div>
+            <div class="stat-label">Total Bookings</div>
+        </div>
+        <div class="stat-card green">
+            <div class="stat-icon"><i class="fa-solid fa-hotel"></i></div>
+            <span class="stat-trend trend-up">↑ 3</span>
+            <div class="stat-num">{{ hotel_count }}</div>
+            <div class="stat-label">Partner Hotels</div>
+        </div>
+        <div class="stat-card purple">
+            <div class="stat-icon"><i class="fa-solid fa-indian-rupee-sign"></i></div>
+            <span class="stat-trend trend-up">↑ 18%</span>
+            <div class="stat-num">₹{{ total_revenue }}</div>
+            <div class="stat-label">Total Revenue</div>
+        </div>
+    </div>
+</div>
+
+
+<!-- MAIN GRID -->
+<div class="main-grid">
+
+    <!-- LEFT COLUMN -->
+    <div class="main-left">
+
+        <!-- Quick Actions -->
+        <div class="panel">
+            <div class="panel-head"><h3>Quick Actions</h3></div>
+            <div class="quick-grid">
+                <a href="/customers/add/" class="quick-btn">
+                    <div class="quick-icon"><i class="fa-solid fa-user-plus"></i></div>
+                    <span class="quick-label">Add Customer</span>
+                </a>
+                <a href="/packages/add/" class="quick-btn">
+                    <div class="quick-icon"><i class="fa-solid fa-plus-circle"></i></div>
+                    <span class="quick-label">New Package</span>
+                </a>
+                <a href="/bookings/add/" class="quick-btn">
+                    <div class="quick-icon"><i class="fa-solid fa-calendar-plus"></i></div>
+                    <span class="quick-label">New Booking</span>
+                </a>
+                <a href="/hotels/add/" class="quick-btn">
+                    <div class="quick-icon"><i class="fa-solid fa-building"></i></div>
+                    <span class="quick-label">Add Hotel</span>
+                </a>
+                <a href="/payments/" class="quick-btn">
+                    <div class="quick-icon"><i class="fa-solid fa-money-bill-wave"></i></div>
+                    <span class="quick-label">Payments</span>
+                </a>
+                <a href="/reports/" class="quick-btn">
+                    <div class="quick-icon"><i class="fa-solid fa-chart-pie"></i></div>
+                    <span class="quick-label">Reports</span>
+                </a>
+                <a href="/hotels/" class="quick-btn">
+                    <div class="quick-icon"><i class="fa-solid fa-hotel"></i></div>
+                    <span class="quick-label">Hotels</span>
+                </a>
+                <a href="/contact/" class="quick-btn">
+                    <div class="quick-icon"><i class="fa-solid fa-headset"></i></div>
+                    <span class="quick-label">Support</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Bookings Analytics Chart -->
+        <div class="panel">
+            <div class="panel-head">
+                <h3>Bookings & Revenue — Last 6 Months</h3>
+                <a href="/reports/">Full report <i class="fa-solid fa-arrow-right"></i></a>
+            </div>
+
+            <div class="mini-kpi-row">
+                <div class="mini-kpi">
+                    <div class="mini-kpi-val" style="color:var(--ocean);">₹4.2L</div>
+                    <div class="mini-kpi-label">This Month</div>
+                </div>
+                <div class="mini-kpi">
+                    <div class="mini-kpi-val" style="color:var(--green);">+23%</div>
+                    <div class="mini-kpi-label">vs Last Month</div>
+                </div>
+                <div class="mini-kpi">
+                    <div class="mini-kpi-val" style="color:var(--amber);">86</div>
+                    <div class="mini-kpi-label">New Bookings</div>
+                </div>
+                <div class="mini-kpi">
+                    <div class="mini-kpi-val" style="color:#7c3aed;">94%</div>
+                    <div class="mini-kpi-label">Satisfaction</div>
+                </div>
+            </div>
+
+            <div class="chart-wrap">
+                <canvas id="revenueChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Featured Destinations -->
+        <div class="panel">
+            <div class="panel-head">
+                <h3>Featured Destinations</h3>
+                <a href="/packages/">View all <i class="fa-solid fa-arrow-right"></i></a>
+            </div>
+            <div class="dest-scroll">
+                <div class="dest-card">
+                    <img src="{% static 'images/goa.jpg' %}" alt="Goa"
+                         onerror="this.src='https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?w=600'">
+                    <div class="dest-overlay"></div>
+                    <div class="dest-tag">Beach</div>
+                    <div class="dest-name">Goa</div>
+                </div>
+                <div class="dest-card">
+                    <img src="{% static 'images/kerala.jpg' %}" alt="Kerala"
+                         onerror="this.src='https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?w=600'">
+                    <div class="dest-overlay"></div>
+                    <div class="dest-tag">Nature</div>
+                    <div class="dest-name">Kerala</div>
+                </div>
+                <div class="dest-card">
+                    <img src="{% static 'images/dubai.jpg' %}" alt="Dubai"
+                         onerror="this.src='https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=600'">
+                    <div class="dest-overlay"></div>
+                    <div class="dest-tag">Luxury</div>
+                    <div class="dest-name">Dubai</div>
+                </div>
+            </div>
+
+            <div class="dest-more-grid">
+                <div class="dest-mini">
+                    <img src="{% static 'images/maldives.jpg' %}" alt="Maldives"
+                         onerror="this.src='https://images.unsplash.com/photo-1514282401047-d79a71a590e8?w=200'">
+                    <div class="dest-mini-veil"><span class="dest-mini-name">Maldives</span></div>
+                </div>
+                <div class="dest-mini">
+                    <img src="{% static 'images/paris.jpg' %}" alt="Paris"
+                         onerror="this.src='https://images.unsplash.com/photo-1499856871958-5b9627545d1a?w=200'">
+                    <div class="dest-mini-veil"><span class="dest-mini-name">Paris</span></div>
+                </div>
+                <div class="dest-mini">
+                    <img src="{% static 'images/singapore.jpg' %}" alt="Singapore"
+                         onerror="this.src='https://images.unsplash.com/photo-1525625293386-3f8f99389edd?w=200'">
+                    <div class="dest-mini-veil"><span class="dest-mini-name">Singapore</span></div>
+                </div>
+                <div class="dest-mini">
+                    <img src="{% static 'images/bali.jpg' %}" alt="Bali"
+                         onerror="this.src='https://images.unsplash.com/photo-1537996194471-e657df975ab4?w=200'">
+                    <div class="dest-mini-veil"><span class="dest-mini-name">Bali</span></div>
+                </div>
+                <div class="dest-mini">
+                    <img src="{% static 'images/switzerland.jpg' %}" alt="Switzerland"
+                         onerror="this.src='https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=200'">
+                    <div class="dest-mini-veil"><span class="dest-mini-name">Switzerland</span></div>
+                </div>
+                <div class="dest-mini">
+                    <img src="{% static 'images/tokyo.jpg' %}" alt="Tokyo"
+                         onerror="this.src='https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?w=200'">
+                    <div class="dest-mini-veil"><span class="dest-mini-name">Tokyo</span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Customers Table -->
+        <div class="panel">
+            <div class="panel-head" style="padding-bottom:0;">
+                <h3>Recent Customers</h3>
+                <a href="/customers/">All customers <i class="fa-solid fa-arrow-right"></i></a>
+            </div>
+            <div class="data-table-wrap" style="padding:16px 0 0;">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Customer</th>
+                            <th>Email</th>
+                            <th>City</th>
+                            <th>Country</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for customer in customers %}
+                        <tr>
+                            <td>
+                                <div class="name-cell">
+                                    <div class="avatar {% cycle 'blue' 'teal' 'purple' 'green' 'gold' %}">
+                                        {{ customer.full_name|slice:":1"|upper }}
+                                    </div>
+                                    {{ customer.full_name }}
+                                </div>
+                            </td>
+                            <td>{{ customer.email }}</td>
+                            <td>{{ customer.city }}</td>
+                            <td>{{ customer.country }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" style="text-align:center;color:var(--muted);padding:32px;">
+                                No customers yet.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Recent Bookings Table -->
+        <div class="panel">
+            <div class="panel-head" style="padding-bottom:0;">
+                <h3>Recent Bookings</h3>
+                <a href="/bookings/">All bookings <i class="fa-solid fa-arrow-right"></i></a>
+            </div>
+            <div class="data-table-wrap" style="padding:16px 0 0;">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Customer</th>
+                            <th>Package</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for booking in recent_bookings %}
+                        <tr>
+                            <td style="font-weight:700;color:var(--muted);">#{{ booking.id }}</td>
+                            <td>
+                                <div class="name-cell">
+                                    <div class="avatar {% cycle 'blue' 'purple' 'teal' 'gold' 'green' %}">
+                                        {{ booking.customer.full_name|slice:":1"|upper }}
+                                    </div>
+                                    {{ booking.customer.full_name }}
+                                </div>
+                            </td>
+                            <td>{{ booking.package.name }}</td>
+                            <td style="font-weight:700;color:var(--heading);">₹{{ booking.total_amount }}</td>
+                            <td>
+                                <span class="badge
+                                    {% if booking.status == 'confirmed' %}badge-confirmed
+                                    {% elif booking.status == 'pending' %}badge-pending
+                                    {% else %}badge-cancelled{% endif %}">
+                                    <span class="status-dot
+                                        {% if booking.status == 'confirmed' %}dot-confirmed
+                                        {% elif booking.status == 'pending' %}dot-pending
+                                        {% else %}dot-cancelled{% endif %}"></span>
+                                    {{ booking.status|capfirst }}
+                                </span>
+                            </td>
+                            <td style="color:var(--muted);">{{ booking.booking_date }}</td>
+                        </tr>
+                        {% empty %}
+                        <!-- Fallback demo rows when no bookings in DB -->
+                        <tr>
+                            <td style="font-weight:700;color:var(--muted);">#112</td>
+                            <td><div class="name-cell"><div class="avatar blue">R</div>Rahul Mehta</div></td>
+                            <td>Dubai Luxury Tour</td>
+                            <td style="font-weight:700;color:var(--heading);">₹85,000</td>
+                            <td><span class="badge badge-confirmed"><span class="status-dot dot-confirmed"></span>Confirmed</span></td>
+                            <td style="color:var(--muted);">Jun 28, 2026</td>
+                        </tr>
+                        <tr>
+                            <td style="font-weight:700;color:var(--muted);">#111</td>
+                            <td><div class="name-cell"><div class="avatar teal">P</div>Priya Nair</div></td>
+                            <td>Kerala Backwaters</td>
+                            <td style="font-weight:700;color:var(--heading);">₹48,000</td>
+                            <td><span class="badge badge-pending"><span class="status-dot dot-pending"></span>Pending</span></td>
+                            <td style="color:var(--muted);">Jun 27, 2026</td>
+                        </tr>
+                        <tr>
+                            <td style="font-weight:700;color:var(--muted);">#110</td>
+                            <td><div class="name-cell"><div class="avatar purple">A</div>Aakash Sharma</div></td>
+                            <td>Maldives Escape</td>
+                            <td style="font-weight:700;color:var(--heading);">₹1,10,000</td>
+                            <td><span class="badge badge-confirmed"><span class="status-dot dot-confirmed"></span>Confirmed</span></td>
+                            <td style="color:var(--muted);">Jun 26, 2026</td>
+                        </tr>
+                        <tr>
+                            <td style="font-weight:700;color:var(--muted);">#109</td>
+                            <td><div class="name-cell"><div class="avatar gold">S</div>Sneha Roy</div></td>
+                            <td>Goa Beach Getaway</td>
+                            <td style="font-weight:700;color:var(--heading);">₹32,000</td>
+                            <td><span class="badge badge-cancelled"><span class="status-dot dot-cancelled"></span>Cancelled</span></td>
+                            <td style="color:var(--muted);">Jun 25, 2026</td>
+                        </tr>
+                        <tr>
+                            <td style="font-weight:700;color:var(--muted);">#108</td>
+                            <td><div class="name-cell"><div class="avatar green">V</div>Vikram Patel</div></td>
+                            <td>Singapore Explorer</td>
+                            <td style="font-weight:700;color:var(--heading);">₹62,000</td>
+                            <td><span class="badge badge-pending"><span class="status-dot dot-pending"></span>Pending</span></td>
+                            <td style="color:var(--muted);">Jun 24, 2026</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Platform Info Chips -->
+        <div class="panel">
+            <div class="panel-head"><h3>Platform Highlights</h3></div>
+            <div class="info-strip" style="padding:20px 24px 24px;">
+                <div class="info-chip">
+                    <div class="info-chip-icon" style="background:rgba(21,89,194,0.1);color:var(--ocean);">
+                        <i class="fa-solid fa-globe"></i>
+                    </div>
+                    <div class="info-chip-text">
+                        <div class="ic-label">Countries Covered</div>
+                        <div class="ic-val">24 Nations</div>
+                    </div>
+                </div>
+                <div class="info-chip">
+                    <div class="info-chip-icon" style="background:rgba(16,185,129,0.1);color:var(--green);">
+                        <i class="fa-solid fa-star"></i>
+                    </div>
+                    <div class="info-chip-text">
+                        <div class="ic-label">Avg. Rating</div>
+                        <div class="ic-val">4.8 / 5.0</div>
+                    </div>
+                </div>
+                <div class="info-chip">
+                    <div class="info-chip-icon" style="background:rgba(240,180,41,0.1);color:#d97706;">
+                        <i class="fa-solid fa-award"></i>
+                    </div>
+                    <div class="info-chip-text">
+                        <div class="ic-label">Awards Won</div>
+                        <div class="ic-val">12 This Year</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div><!-- /main-left -->
+
+    <!-- RIGHT COLUMN -->
+    <div class="main-right">
+
+        <!-- Revenue Breakdown -->
+        <div class="panel">
+            <div class="panel-head"><h3>Revenue Split</h3></div>
+            <div class="rev-widget">
+                <div class="rev-total">₹{{ total_revenue }}</div>
+                <div class="rev-label">Total platform revenue</div>
+                <div class="rev-bar-wrap">
+                    <div class="rev-bar-row">
+                        <div class="rev-bar-top">
+                            <span class="rev-bar-dest">Goa</span>
+                            <span class="rev-bar-pct">38%</span>
+                        </div>
+                        <div class="rev-bar-track">
+                            <div class="rev-bar-fill" data-width="38%" style="background:linear-gradient(90deg,var(--ocean),var(--ocean-lite));"></div>
+                        </div>
+                    </div>
+                    <div class="rev-bar-row">
+                        <div class="rev-bar-top">
+                            <span class="rev-bar-dest">Dubai</span>
+                            <span class="rev-bar-pct">28%</span>
+                        </div>
+                        <div class="rev-bar-track">
+                            <div class="rev-bar-fill" data-width="28%" style="background:linear-gradient(90deg,#d97706,var(--gold));"></div>
+                        </div>
+                    </div>
+                    <div class="rev-bar-row">
+                        <div class="rev-bar-top">
+                            <span class="rev-bar-dest">Kerala</span>
+                            <span class="rev-bar-pct">20%</span>
+                        </div>
+                        <div class="rev-bar-track">
+                            <div class="rev-bar-fill" data-width="20%" style="background:linear-gradient(90deg,#059669,var(--green));"></div>
+                        </div>
+                    </div>
+                    <div class="rev-bar-row">
+                        <div class="rev-bar-top">
+                            <span class="rev-bar-dest">Others</span>
+                            <span class="rev-bar-pct">14%</span>
+                        </div>
+                        <div class="rev-bar-track">
+                            <div class="rev-bar-fill" data-width="14%" style="background:linear-gradient(90deg,#7c3aed,#a78bfa);"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Activity Feed -->
+        <div class="panel">
+            <div class="panel-head"><h3>Recent Activity</h3></div>
+            <div class="activity-list">
+                <div class="activity-item">
+                    <div class="act-dot booking"><i class="fa-solid fa-calendar-check"></i></div>
+                    <div class="act-text">
+                        <p><strong>New booking</strong> for Dubai Tour Package confirmed</p>
+                        <div class="act-time">2 minutes ago</div>
+                    </div>
+                </div>
+                <div class="activity-item">
+                    <div class="act-dot payment"><i class="fa-solid fa-indian-rupee-sign"></i></div>
+                    <div class="act-text">
+                        <p><strong>Payment received</strong> ₹45,000 for Kerala Package</p>
+                        <div class="act-time">18 minutes ago</div>
+                    </div>
+                </div>
+                <div class="activity-item">
+                    <div class="act-dot customer"><i class="fa-solid fa-user-plus"></i></div>
+                    <div class="act-text">
+                        <p><strong>New customer</strong> registered from Mumbai</p>
+                        <div class="act-time">1 hour ago</div>
+                    </div>
+                </div>
+                <div class="activity-item">
+                    <div class="act-dot alert"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                    <div class="act-text">
+                        <p><strong>Booking #108</strong> status changed to Pending</p>
+                        <div class="act-time">3 hours ago</div>
+                    </div>
+                </div>
+                <div class="activity-item">
+                    <div class="act-dot payment"><i class="fa-solid fa-indian-rupee-sign"></i></div>
+                    <div class="act-text">
+                        <p><strong>Payment received</strong> ₹82,000 for Maldives Package</p>
+                        <div class="act-time">5 hours ago</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Top Packages -->
+        <div class="panel">
+            <div class="panel-head">
+                <h3>Top Packages</h3>
+                <a href="/packages/">All <i class="fa-solid fa-arrow-right"></i></a>
+            </div>
+            <div class="top-pkg-list">
+                <div class="top-pkg-item">
+                    <div class="pkg-rank">1</div>
+                    <img class="pkg-thumb" src="{% static 'images/dubai.jpg' %}" alt="Dubai"
+                         onerror="this.src='https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=100'">
+                    <div class="pkg-info">
+                        <div class="pkg-info-name">Dubai Luxury Tour</div>
+                        <div class="pkg-info-sub">5 Days · 42 booked</div>
+                    </div>
+                    <div class="pkg-price">₹85K</div>
+                </div>
+                <div class="top-pkg-item">
+                    <div class="pkg-rank">2</div>
+                    <img class="pkg-thumb" src="{% static 'images/maldives.jpg' %}" alt="Maldives"
+                         onerror="this.src='https://images.unsplash.com/photo-1514282401047-d79a71a590e8?w=100'">
+                    <div class="pkg-info">
+                        <div class="pkg-info-name">Maldives Escape</div>
+                        <div class="pkg-info-sub">7 Days · 38 booked</div>
+                    </div>
+                    <div class="pkg-price">₹1.1L</div>
+                </div>
+                <div class="top-pkg-item">
+                    <div class="pkg-rank">3</div>
+                    <img class="pkg-thumb" src="{% static 'images/goa.jpg' %}" alt="Goa"
+                         onerror="this.src='https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?w=100'">
+                    <div class="pkg-info">
+                        <div class="pkg-info-name">Goa Beach Getaway</div>
+                        <div class="pkg-info-sub">4 Days · 64 booked</div>
+                    </div>
+                    <div class="pkg-price">₹32K</div>
+                </div>
+                <div class="top-pkg-item">
+                    <div class="pkg-rank">4</div>
+                    <img class="pkg-thumb" src="{% static 'images/kerala.jpg' %}" alt="Kerala"
+                         onerror="this.src='https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?w=100'">
+                    <div class="pkg-info">
+                        <div class="pkg-info-name">Kerala Backwaters</div>
+                        <div class="pkg-info-sub">6 Days · 29 booked</div>
+                    </div>
+                    <div class="pkg-price">₹48K</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Booking Donut Chart -->
+        <div class="panel">
+            <div class="panel-head"><h3>Booking Status</h3></div>
+            <div style="padding:20px 24px 24px; display:flex; flex-direction:column; align-items:center; gap:16px;">
+                <div style="width:160px;height:160px;position:relative;">
+                    <canvas id="donutChart"></canvas>
+                    <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;">
+                        <div style="font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:var(--heading);">{{ booking_count }}</div>
+                        <div style="font-size:10px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:0.5px;">Total</div>
+                    </div>
+                </div>
+                <div style="display:flex;gap:16px;flex-wrap:wrap;justify-content:center;">
+                    <div style="display:flex;align-items:center;gap:6px;">
+                        <span style="width:10px;height:10px;border-radius:50%;background:var(--green);display:inline-block;"></span>
+                        <span style="font-size:12px;color:var(--text);font-weight:500;">Confirmed</span>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:6px;">
+                        <span style="width:10px;height:10px;border-radius:50%;background:var(--amber);display:inline-block;"></span>
+                        <span style="font-size:12px;color:var(--text);font-weight:500;">Pending</span>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:6px;">
+                        <span style="width:10px;height:10px;border-radius:50%;background:var(--red);display:inline-block;"></span>
+                        <span style="font-size:12px;color:var(--text);font-weight:500;">Cancelled</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div><!-- /main-right -->
+</div><!-- /main-grid -->
+
+
+<!-- FEATURES / WHY US -->
+<div class="features-section">
+    <div class="features-inner">
+        <p class="section-eyebrow">Why Choose Us</p>
+        <h2 class="section-title">Everything You Need to Run Travel Operations</h2>
+        <div class="features-grid">
+            <div class="feat-card">
+                <div class="feat-icon blue"><i class="fa-solid fa-bolt"></i></div>
+                <div class="feat-title">Instant Bookings</div>
+                <div class="feat-desc">Confirm customer bookings in seconds with real-time availability checks across all your packages and hotels.</div>
+            </div>
+            <div class="feat-card">
+                <div class="feat-icon teal"><i class="fa-solid fa-chart-line"></i></div>
+                <div class="feat-title">Smart Analytics</div>
+                <div class="feat-desc">Track revenue, booking trends, and customer behaviour with live dashboards built for travel operations.</div>
+            </div>
+            <div class="feat-card">
+                <div class="feat-icon gold"><i class="fa-solid fa-hotel"></i></div>
+                <div class="feat-title">Hotel Network</div>
+                <div class="feat-desc">Manage partner hotels, room inventory, and pricing from a single unified interface — no spreadsheets needed.</div>
+            </div>
+            <div class="feat-card">
+                <div class="feat-icon green"><i class="fa-solid fa-shield-halved"></i></div>
+                <div class="feat-title">Secure Payments</div>
+                <div class="feat-desc">Every transaction is tracked, reconciled, and stored securely so your accounts are always audit-ready.</div>
+            </div>
+            <div class="feat-card">
+                <div class="feat-icon purple"><i class="fa-solid fa-headset"></i></div>
+                <div class="feat-title">24/7 Support</div>
+                <div class="feat-desc">Our dedicated travel support team is available round the clock to assist customers and resolve issues fast.</div>
+            </div>
+            <div class="feat-card">
+                <div class="feat-icon red"><i class="fa-solid fa-map-pin"></i></div>
+                <div class="feat-title">Live Tracking</div>
+                <div class="feat-desc">Monitor ongoing tours with live itinerary tracking so your team always knows where every group is.</div>
+            </div>
+            <div class="feat-card">
+                <div class="feat-icon teal"><i class="fa-solid fa-language"></i></div>
+                <div class="feat-title">Multi-Language</div>
+                <div class="feat-desc">Serve international travellers in their native language with our built-in multilingual content support.</div>
+            </div>
+            <div class="feat-card">
+                <div class="feat-icon gold"><i class="fa-solid fa-mobile-screen"></i></div>
+                <div class="feat-title">Mobile-First</div>
+                <div class="feat-desc">Fully responsive across all devices — your team and customers get a seamless experience on any screen.</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- TESTIMONIALS -->
+<div class="testi-section">
+    <p class="section-eyebrow">Traveller Stories</p>
+    <h2 class="section-title">What Our Customers Say</h2>
+    <div class="testi-grid">
+        <div class="testi-card">
+            <div class="testi-stars">★★★★★</div>
+            <p class="testi-text">"The Dubai package was absolutely flawless — every hotel, transfer, and activity was perfectly arranged. I didn't have to think about a single thing."</p>
+            <div class="testi-author">
+                <div class="testi-avatar" style="background:linear-gradient(135deg,#1559c2,#2d7ae8);">R</div>
+                <div>
+                    <div class="testi-name">Rahul Mehta</div>
+                    <div class="testi-loc"><i class="fa-solid fa-location-dot" style="color:var(--ocean);font-size:10px;"></i> Mumbai, India</div>
+                </div>
+            </div>
+        </div>
+        <div class="testi-card">
+            <div class="testi-stars">★★★★★</div>
+            <p class="testi-text">"Kerala was a dream. The houseboat stay, the spice gardens, the Ayurvedic spa — Global Smart Tourism curated it all beautifully. We'll be back."</p>
+            <div class="testi-author">
+                <div class="testi-avatar" style="background:linear-gradient(135deg,#0d9488,#14b8a6);">P</div>
+                <div>
+                    <div class="testi-name">Priya Nair</div>
+                    <div class="testi-loc"><i class="fa-solid fa-location-dot" style="color:var(--ocean);font-size:10px;"></i> Bangalore, India</div>
+                </div>
+            </div>
+        </div>
+        <div class="testi-card">
+            <div class="testi-stars">★★★★★</div>
+            <p class="testi-text">"Booked the Maldives escape for our honeymoon. The overwater villa, the snorkelling, the sunset dinner — every moment was magic. Thank you!"</p>
+            <div class="testi-author">
+                <div class="testi-avatar" style="background:linear-gradient(135deg,#7c3aed,#a78bfa);">A</div>
+                <div>
+                    <div class="testi-name">Aakash &amp; Sneha</div>
+                    <div class="testi-loc"><i class="fa-solid fa-location-dot" style="color:var(--ocean);font-size:10px;"></i> Delhi, India</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- CTA BANNER -->
+<div class="cta-banner" style="margin-left:5%;margin-right:5%;">
+    <div class="cta-text">
+        <h2>Get Exclusive Travel Deals in Your Inbox</h2>
+        <p>Subscribe for early access to new packages, seasonal discounts, and insider destination guides.</p>
+    </div>
+    <div class="cta-form">
+        <input type="email" placeholder="Your email address">
+        <button type="button"><i class="fa-solid fa-paper-plane"></i> Subscribe</button>
+    </div>
+</div>
+
+
+<!-- FOOTER -->
+<footer>
+    <div class="footer-top">
+        <div class="footer-brand">
+            <h3>Global <em>Smart</em> Tourism</h3>
+            <p>Smart Tourism &amp; Travel Operations Management System — delivering premium global travel experiences since 2020.</p>
+            <div class="social-links">
+                <a href="#" class="social-btn"><i class="fa-brands fa-facebook-f"></i></a>
+                <a href="#" class="social-btn"><i class="fa-brands fa-instagram"></i></a>
+                <a href="#" class="social-btn"><i class="fa-brands fa-x-twitter"></i></a>
+                <a href="#" class="social-btn"><i class="fa-brands fa-linkedin-in"></i></a>
+            </div>
+        </div>
+
+        <div class="footer-col">
+            <h4>Explore</h4>
+            <ul>
+                <li><a href="/packages/">Tour Packages</a></li>
+                <li><a href="/hotels/">Partner Hotels</a></li>
+                <li><a href="/bookings/">My Bookings</a></li>
+                <li><a href="/payments/">Payments</a></li>
+            </ul>
+        </div>
+
+        <div class="footer-col">
+            <h4>Company</h4>
+            <ul>
+                <li><a href="#">About Us</a></li>
+                <li><a href="#">Careers</a></li>
+                <li><a href="/contact/">Contact</a></li>
+                <li><a href="#">Blog</a></li>
+            </ul>
+        </div>
+
+        <div class="footer-col">
+            <h4>Support</h4>
+            <ul>
+                <li><a href="#">Help Centre</a></li>
+                <li><a href="{% url 'privacy' %}">Privacy Policy</a></li>
+                <li><a href="{% url 'terms' %}">Terms of Use</a></li>
+                <li><a href="#">Refund Policy</a></li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="footer-bottom">
+        <span>© 2026 Global Smart Tourism. All Rights Reserved.</span>
+        <div style="display:flex;gap:18px;">
+            <a href="/privacy/">Privacy Policy</a>
+            <a href="/terms/">Terms And Conditions</a>
+            <a href="/cookies/">Cookies</a>
+        </div>
+    </div>
+</footer>
+
+
+<!-- ══════════════════════════════════════════════
+     SCRIPTS — inline so they run after DOM is ready
+══════════════════════════════════════════════ -->
+<script>
+(function () {
+    'use strict';
+
+    /* ── 1. THEME TOGGLE ──────────────────────── */
+    function applyTheme(theme) {
+        document.documentElement.setAttribute('data-theme', theme);
+        localStorage.setItem('theme', theme);
+
+        // desktop icon
+        var icon = document.getElementById('theme-icon');
+        if (icon) icon.className = theme === 'dark' ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+
+        // mobile icon
+        var iconM = document.getElementById('theme-icon-mobile');
+        if (iconM) iconM.className = theme === 'dark' ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+    }
+
+    // Set correct icon on load (theme already applied by <head> snippet)
+    var currentTheme = document.documentElement.getAttribute('data-theme') || 'light';
+    applyTheme(currentTheme);
+
+    var btn  = document.getElementById('theme-toggle');
+    var btnM = document.getElementById('theme-toggle-mobile');
+
+    function toggleTheme() {
+        var t = document.documentElement.getAttribute('data-theme') || 'light';
+        applyTheme(t === 'dark' ? 'light' : 'dark');
+        // Rebuild charts in new colours
+        setTimeout(buildCharts, 50);
+    }
+
+    if (btn)  btn.addEventListener('click', toggleTheme);
+    if (btnM) btnM.addEventListener('click', toggleTheme);
+
+    /* ── 2. HAMBURGER ────────────────────────── */
+    var ham = document.getElementById('hamburger');
+    var mob = document.getElementById('mobile-nav');
+
+    if (ham && mob) {
+        ham.addEventListener('click', function () {
+            var open = mob.classList.toggle('open');
+            ham.setAttribute('aria-expanded', open);
+        });
+    }
+
+    /* ── 3. ANIMATE STAT NUMBERS ─────────────── */
+    function animateCount(el) {
+        var raw    = el.textContent.trim();
+        var num    = parseFloat(raw.replace(/[^0-9.]/g, ''));
+        var prefix = raw.match(/^[^0-9]*/)[0]  || '';
+        var suffix = raw.match(/[^0-9.]*$/)[0] || '';
+        if (isNaN(num) || num === 0) return;
+
+        var dur   = 1200;
+        var start = performance.now();
+
+        (function step(now) {
+            var p = Math.min((now - start) / dur, 1);
+            var e = 1 - Math.pow(1 - p, 3);
+            el.textContent = prefix + Math.round(e * num).toLocaleString() + suffix;
+            if (p < 1) requestAnimationFrame(step);
+        })(start);
+    }
+
+    if ('IntersectionObserver' in window) {
+        var io = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+                if (entry.isIntersecting) {
+                    animateCount(entry.target);
+                    io.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.5 });
+
+        document.querySelectorAll('.stat-num').forEach(function (el) { io.observe(el); });
+    }
+
+    /* ── 4. PROGRESS BARS ────────────────────── */
+    if ('IntersectionObserver' in window) {
+        var barIO = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+                if (entry.isIntersecting) {
+                    entry.target.style.width = entry.target.dataset.width || '0%';
+                    barIO.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.4 });
+
+        document.querySelectorAll('.rev-bar-fill').forEach(function (bar) {
+            barIO.observe(bar);
+        });
+    }
+
+    /* ── 5. SCROLL REVEAL ────────────────────── */
+    if ('IntersectionObserver' in window) {
+        var revIO = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('revealed');
+                    revIO.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.08 });
+
+        document.querySelectorAll('.panel, .stat-card, .feat-card, .testi-card').forEach(function (el) {
+            el.classList.add('reveal-ready');
+            revIO.observe(el);
+        });
+    }
+
+    /* ── 6. NEWSLETTER ───────────────────────── */
+    var ctaBtn = document.querySelector('.cta-form button');
+    var ctaInp = document.querySelector('.cta-form input[type="email"]');
+
+    if (ctaBtn && ctaInp) {
+        ctaBtn.addEventListener('click', function () {
+            var re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!re.test(ctaInp.value.trim())) {
+                ctaInp.style.borderColor = '#ef4444'; ctaInp.focus(); return;
+            }
+            ctaInp.style.borderColor = '';
+            ctaBtn.innerHTML = '<i class="fa-solid fa-check"></i> Subscribed!';
+            ctaBtn.style.background = '#10b981';
+            ctaBtn.disabled = true;
+            ctaInp.value = '';
+        });
+    }
+
+    /* ── 7. CHARTS ───────────────────────────── */
+    function getCSSVar(v) {
+        return getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+    }
+
+    var revenueChart, donutChart;
+
+    function buildCharts() {
+        var isDark  = document.documentElement.getAttribute('data-theme') === 'dark';
+        var gridCol = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)';
+        var textCol = isDark ? '#84a1c5' : '#6e89ab';
+        var ocean   = '#1559c2';
+        var oceanL  = '#2d7ae8';
+        var green   = '#10b981';
+        var gold    = '#f0b429';
+        var amber   = '#f59e0b';
+        var red     = '#ef4444';
+
+        // ─ Line / bar chart ─
+        var lineCtx = document.getElementById('revenueChart');
+        if (lineCtx) {
+            if (revenueChart) revenueChart.destroy();
+
+            revenueChart = new Chart(lineCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                    datasets: [
+                        {
+                            label: 'Revenue (₹K)',
+                            data: [180, 240, 210, 310, 380, 420],
+                            backgroundColor: function (ctx) {
+                                var chart = ctx.chart;
+                                var c = chart.ctx;
+                                var area = chart.chartArea;
+                                if (!area) return ocean;
+                                var g = c.createLinearGradient(0, area.top, 0, area.bottom);
+                                g.addColorStop(0, oceanL);
+                                g.addColorStop(1, ocean + '44');
+                                return g;
+                            },
+                            borderRadius: 6,
+                            borderSkipped: false,
+                            yAxisID: 'y',
+                        },
+                        {
+                            label: 'Bookings',
+                            data: [42, 58, 51, 74, 82, 86],
+                            type: 'line',
+                            borderColor: green,
+                            backgroundColor: green + '22',
+                            pointBackgroundColor: green,
+                            pointRadius: 4,
+                            tension: 0.4,
+                            fill: true,
+                            yAxisID: 'y1',
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
+                    plugins: {
+                        legend: {
+                            labels: { color: textCol, font: { family: 'Inter', size: 12 }, boxWidth: 12, padding: 16 }
+                        },
+                        tooltip: {
+                            backgroundColor: isDark ? '#16243b' : '#fff',
+                            titleColor: isDark ? '#ccdaf0' : '#1e3048',
+                            bodyColor: isDark ? '#84a1c5' : '#6e89ab',
+                            borderColor: isDark ? '#243752' : '#d5e3f5',
+                            borderWidth: 1,
+                            padding: 10,
+                            cornerRadius: 10,
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { color: gridCol },
+                            ticks: { color: textCol, font: { family: 'Inter', size: 11 } }
+                        },
+                        y: {
+                            position: 'left',
+                            grid: { color: gridCol },
+                            ticks: {
+                                color: textCol, font: { family: 'Inter', size: 11 },
+                                callback: function (v) { return '₹' + v + 'K'; }
+                            }
+                        },
+                        y1: {
+                            position: 'right',
+                            grid: { drawOnChartArea: false },
+                            ticks: { color: textCol, font: { family: 'Inter', size: 11 } }
+                        }
+                    }
+                }
+            });
+        }
+
+        // ─ Donut chart ─
+        var donutCtx = document.getElementById('donutChart');
+        if (donutCtx) {
+            if (donutChart) donutChart.destroy();
+            donutChart = new Chart(donutCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Confirmed', 'Pending', 'Cancelled'],
+                    datasets: [{
+                        data: [68, 24, 8],
+                        backgroundColor: [green, amber, red],
+                        borderWidth: 0,
+                        hoverOffset: 8,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '72%',
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: isDark ? '#16243b' : '#fff',
+                            titleColor: isDark ? '#ccdaf0' : '#1e3048',
+                            bodyColor:  isDark ? '#84a1c5' : '#6e89ab',
+                            borderColor: isDark ? '#243752' : '#d5e3f5',
+                            borderWidth: 1,
+                            padding: 10,
+                            cornerRadius: 10,
+                        }
+                    }
+                }
+            });
+        }
+    }
+
+    // Build charts after DOM is painted
+    if (typeof Chart !== 'undefined') {
+        buildCharts();
+    }
+
+})();
+</script>
+
+</body>
+</html>

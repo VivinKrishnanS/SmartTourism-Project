@@ -1,0 +1,626 @@
+/* Overallview.css — plain CSS, no Tailwind needed. */
+
+.ov-page {
+  min-height: 100vh;
+  background: #f5f6f8;
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  color: #1a2233;
+  padding-bottom: 40px;
+}
+
+/* ---------------- TOP BAR ---------------- */
+.ov-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid #eaecef;
+}
+
+.ov-topbar-inner {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 14px 24px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ov-back {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: none;
+  border: none;
+  color: #6b7686;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0;
+}
+.ov-back:hover {
+  color: #1a2233;
+}
+
+.ov-crumb-sep {
+  color: #d1d7e0;
+}
+
+.ov-crumb-current {
+  font-weight: 800;
+  color: #1a2233;
+}
+
+/* ---------------- HERO ---------------- */
+.ov-hero {
+  position: relative;
+  height: 260px;
+  background-size: cover;
+  background-position: center;
+  background-color: #dfe3e8;
+}
+
+.ov-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.15) 0%, rgba(15, 23, 42, 0.85) 100%);
+}
+
+.ov-hero-inner {
+  position: absolute;
+  inset: 0;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 0 24px 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  z-index: 1;
+}
+
+.ov-hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  background: rgba(251, 191, 36, 0.95);
+  color: #1a2233;
+  font-size: 12px;
+  font-weight: 800;
+  padding: 5px 12px;
+  border-radius: 999px;
+  margin-bottom: 10px;
+}
+
+.ov-hero-title {
+  color: #fff;
+  font-size: clamp(22px, 3vw, 30px);
+  font-weight: 800;
+  margin: 0;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+}
+
+.ov-hero-tagline {
+  color: #e2e8f0;
+  font-size: 14px;
+  margin-top: 4px;
+}
+
+.ov-hero-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin-top: 14px;
+}
+
+.ov-hero-stat {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #fff;
+  font-size: 13px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  padding: 6px 12px;
+  border-radius: 10px;
+}
+
+/* ---------------- BODY LAYOUT ---------------- */
+.ov-body {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 26px 24px 0;
+  display: grid;
+  grid-template-columns: 1.65fr 1fr;
+  gap: 22px;
+  align-items: start;
+}
+
+@media (max-width: 860px) {
+  .ov-body {
+    grid-template-columns: 1fr;
+  }
+}
+
+.ov-col-left {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+
+/* ---------------- CARDS ---------------- */
+.ov-card {
+  background: #fff;
+  border: 1px solid #eaecef;
+  border-radius: 14px;
+  padding: 20px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+.ov-card-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 800;
+  margin: 0 0 14px;
+}
+
+.ov-card-title svg {
+  color: #f59e0b;
+}
+
+.ov-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ov-chip {
+  font-size: 12px;
+  font-weight: 600;
+  background: #f4f6f8;
+  color: #4b5563;
+  padding: 6px 12px;
+  border-radius: 999px;
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+
+.ov-chip:hover {
+  background: #fef3c7;
+  color: #92400e;
+  transform: translateY(-1px);
+}
+
+.ov-overview-text {
+  font-size: 14px;
+  line-height: 1.65;
+  color: #4b5563;
+  margin: 0;
+}
+
+/* ---------------- GALLERY (places covered) ---------------- */
+.ov-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 12px;
+}
+
+.ov-gallery-item {
+  position: relative;
+  height: 110px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #dfe3e8;
+  background-size: cover;
+  background-position: center;
+  cursor: default;
+}
+
+.ov-gallery-item img,
+.ov-gallery-item .ov-gallery-bg {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  transition: transform 0.35s ease;
+}
+
+.ov-gallery-item:hover .ov-gallery-bg {
+  transform: scale(1.08);
+}
+
+.ov-gallery-item::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 45%, rgba(0, 0, 0, 0.72));
+}
+
+.ov-gallery-name {
+  position: absolute;
+  bottom: 6px;
+  left: 8px;
+  right: 8px;
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 700;
+  z-index: 1;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+}
+
+/* ---------------- ITINERARY ---------------- */
+.ov-itinerary {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.ov-itin-row {
+  display: flex;
+  gap: 14px;
+  padding: 10px 0;
+  border-bottom: 1px dashed #eef0f3;
+}
+.ov-itin-row:last-child {
+  border-bottom: none;
+}
+
+.ov-itin-day {
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  background: #f4f6f8;
+  color: #6b7686;
+  font-size: 12px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ov-itin-text {
+  min-width: 0;
+}
+
+.ov-itin-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #1a2233;
+}
+
+.ov-itin-detail {
+  font-size: 12.5px;
+  color: #8b95a3;
+  margin-top: 2px;
+}
+
+.ov-itin-more {
+  font-size: 12.5px;
+  color: #d97706;
+  font-weight: 700;
+  margin-top: 10px;
+}
+
+/* ---------------- INCLUSIONS / EXCLUSIONS ---------------- */
+.ov-two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+@media (max-width: 520px) {
+  .ov-two-col {
+    grid-template-columns: 1fr;
+  }
+}
+
+.ov-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ov-list li {
+  font-size: 13px;
+  color: #4b5563;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.ov-list-label {
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 10px;
+}
+
+.ov-list-label.included {
+  color: #059669;
+}
+.ov-list-label.excluded {
+  color: #dc2626;
+}
+
+.ov-tick {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.ov-tick.yes {
+  color: #10b981;
+}
+.ov-tick.no {
+  color: #ef4444;
+}
+
+/* ---------------- TRANSPORT / FLIGHT CARD ---------------- */
+.ov-flight-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.ov-flight-airline {
+  font-size: 14px;
+  font-weight: 800;
+  color: #1a2233;
+}
+
+.ov-flight-num {
+  font-size: 12px;
+  color: #8b95a3;
+  margin-top: 2px;
+}
+
+.ov-flight-price {
+  font-size: 14px;
+  font-weight: 800;
+  color: #1a2233;
+}
+
+.ov-flight-route {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 16px;
+}
+
+.ov-flight-time {
+  text-align: center;
+}
+
+.ov-flight-time-val {
+  font-size: 18px;
+  font-weight: 800;
+  color: #1a2233;
+}
+
+.ov-flight-time-code {
+  font-size: 11.5px;
+  color: #8b95a3;
+}
+
+.ov-flight-mid {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.ov-flight-mid-line {
+  width: 100%;
+  height: 1px;
+  background: #e2e8f0;
+  position: relative;
+}
+
+.ov-flight-mid-line::before {
+  content: "✈";
+  position: absolute;
+  top: -9px;
+  left: 50%;
+  transform: translateX(-50%) rotate(90deg);
+  background: #fff;
+  padding: 0 4px;
+  font-size: 12px;
+  color: #f59e0b;
+}
+
+.ov-flight-mid-meta {
+  font-size: 11px;
+  color: #8b95a3;
+  margin-top: 8px;
+}
+
+.ov-flight-meta-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 14px;
+  font-size: 12px;
+  color: #6b7686;
+}
+
+.ov-flight-cabin {
+  background: #f4f6f8;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.ov-empty-flight {
+  font-size: 13.5px;
+  color: #6b7686;
+}
+
+.ov-empty-flight a,
+.ov-link-btn {
+  color: #d97706;
+  font-weight: 700;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  font-size: inherit;
+  text-decoration: none;
+}
+.ov-link-btn:hover {
+  text-decoration: underline;
+}
+
+/* ---------------- STAY / HOTEL CARD ---------------- */
+.ov-stay-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.ov-stay-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: #eef2ff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: #6366f1;
+}
+
+.ov-stay-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #1a2233;
+}
+
+.ov-stay-sub {
+  font-size: 12.5px;
+  color: #8b95a3;
+  margin-top: 2px;
+}
+
+.ov-stay-photo {
+  background-size: cover;
+  background-position: center;
+  background-color: #dfe3e8;
+}
+
+.ov-stay-breakdown {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px dashed #eef0f3;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ov-stay-row-line {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12.5px;
+  color: #6b7686;
+}
+
+.ov-stay-row-line.total {
+  font-weight: 800;
+  color: #1a2233;
+  font-size: 13.5px;
+  padding-top: 4px;
+}
+
+/* ---------------- RIGHT: PRICE SUMMARY (sticky) ---------------- */
+.ov-summary {
+  background: #fff;
+  border: 1px solid #eaecef;
+  border-radius: 14px;
+  padding: 22px;
+  position: sticky;
+  top: 80px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+}
+
+.ov-summary-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 800;
+  margin-bottom: 16px;
+}
+
+.ov-summary-title svg {
+  color: #10b981;
+}
+
+.ov-summary-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13.5px;
+  color: #4b5563;
+  padding: 10px 0;
+  border-bottom: 1px dashed #eef0f3;
+}
+
+.ov-summary-total {
+  display: flex;
+  justify-content: space-between;
+  font-weight: 800;
+  color: #1a2233;
+  font-size: 16px;
+  padding: 14px 0 4px;
+}
+
+.ov-summary-note {
+  font-size: 11.5px;
+  color: #9aa4b2;
+  margin: 8px 0 16px;
+}
+
+.ov-btn-accent {
+  width: 100%;
+  background: #fbbf24;
+  color: #1a2233;
+  font-weight: 800;
+  font-size: 14px;
+  padding: 14px;
+  border-radius: 10px;
+  border: none;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+.ov-btn-accent:hover {
+  background: #f59e0b;
+  transform: translateY(-1px);
+}
+
+.ov-btn-disabled {
+  width: 100%;
+  background: #eef0f3;
+  color: #b0b8c4;
+  font-weight: 800;
+  font-size: 14px;
+  padding: 14px;
+  border-radius: 10px;
+  border: none;
+  cursor: not-allowed;
+}
+
+/* ---------------- NOT FOUND ---------------- */
+.ov-notfound {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f5f6f8;
+  text-align: center;
+}

@@ -1,0 +1,519 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Terms of Use | Global Smart Tourism</title>
+<meta name="description" content="The terms and conditions that govern bookings, cancellations, payments, and use of Global Smart Tourism's services.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+<style>
+:root{
+  --ink:        #081226;
+  --navy:       #102d59;
+  --navy-soft:  #163a73;
+  --ocean:      #1c5fd1;
+  --ocean-lite: #4f86ee;
+  --sky:        #8fb8ff;
+  --gold:       #e3a83e;
+  --gold-deep:  #ad7a1d;
+  --teal:       #10978a;
+  --green:      #2f9e5b;
+  --rose:       #d6604f;
+  --paper:      #f6f3ea;
+  --paper-deep: #efe8d6;
+  --white:      #ffffff;
+  --ink-text:   #1c2a3d;
+  --muted:      #667089;
+  --line:       #e3dcc8;
+  --r-lg: 22px;
+  --r-md: 14px;
+  --shadow-sm: 0 8px 22px rgba(8,18,38,.07);
+  --shadow-md: 0 18px 44px rgba(8,18,38,.11);
+  --shadow-lg: 0 30px 70px rgba(8,18,38,.20);
+  --ease: cubic-bezier(.22,1,.36,1);
+}
+
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  font-family:'Inter',-apple-system,sans-serif;
+  background:var(--paper);
+  color:var(--ink-text);
+  line-height:1.6;
+  overflow-x:hidden;
+}
+img{display:block;max-width:100%;}
+a{color:inherit;text-decoration:none;}
+ul{list-style:none;}
+:focus-visible{outline:3px solid var(--gold); outline-offset:3px; border-radius:6px;}
+h1,h2,h3,h4{font-family:'Syne',sans-serif; color:var(--ink); letter-spacing:-0.5px; line-height:1.18;}
+.mono{font-family:'IBM Plex Mono',monospace;}
+
+.eyebrow{
+  display:inline-flex; align-items:center; gap:9px;
+  font-family:'IBM Plex Mono',monospace;
+  font-size:11.5px; font-weight:600; letter-spacing:2.6px; text-transform:uppercase;
+  color:var(--gold-deep); margin-bottom:16px;
+}
+.eyebrow::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--gold); flex-shrink:0;}
+.eyebrow.on-dark{color:var(--gold);}
+
+/* ============ NAVBAR (shared) ============ */
+.navbar{
+  position:fixed; top:0; left:0; width:100%; z-index:1000;
+  display:flex; align-items:center; justify-content:space-between;
+  padding:20px 5%;
+  background:rgba(8,18,38,0);
+  border-bottom:1px solid transparent;
+  transition:background .4s, padding .4s, border-color .4s, backdrop-filter .4s;
+}
+.navbar.scrolled{
+  background:rgba(8,18,38,.94);
+  backdrop-filter:blur(16px) saturate(160%);
+  border-color:rgba(255,255,255,.07);
+  padding:13px 5%;
+}
+.brand{display:flex; align-items:center; gap:11px;}
+.brand img{width:40px; height:40px; border-radius:10px; object-fit:cover;}
+.brand-mark{
+  width:40px; height:40px; border-radius:10px; display:none;
+  align-items:center; justify-content:center; font-size:16px; color:#fff;
+  background:linear-gradient(135deg,var(--ocean),var(--ocean-lite));
+}
+.brand-name{font-family:'Syne',sans-serif; color:#fff; font-size:19px; font-weight:800; letter-spacing:-.4px;}
+.brand-name em{color:var(--gold); font-style:normal;}
+.nav-links{display:flex; align-items:center; gap:3px;}
+.nav-links a{
+  color:rgba(255,255,255,.75); font-size:13.6px; font-weight:500;
+  padding:9px 15px; border-radius:8px; transition:all .22s var(--ease);
+}
+.nav-links a:hover{color:#fff; background:rgba(255,255,255,.08);}
+.nav-links a.active{color:#fff; background:rgba(255,255,255,.1);}
+.nav-links a.cta-pill{background:var(--gold); color:var(--ink); font-weight:700; margin-left:8px;}
+.nav-links a.cta-pill:hover{background:#edb957; box-shadow:0 8px 20px rgba(227,168,62,.35);}
+.nav-toggle{display:none; flex-direction:column; gap:5px; width:26px; background:none; border:none; cursor:pointer; padding:6px;}
+.nav-toggle span{width:100%; height:2.5px; background:#fff; border-radius:2px; transition:.3s;}
+.nav-toggle.open span:nth-child(1){transform:translateY(7px) rotate(45deg);}
+.nav-toggle.open span:nth-child(2){opacity:0;}
+.nav-toggle.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg);}
+.nav-drawer{
+  position:fixed; top:0; right:0; height:100vh; width:min(80vw,320px);
+  background:var(--ink); z-index:1100;
+  padding:100px 32px 40px; display:flex; flex-direction:column; gap:4px;
+  transform:translateX(100%); transition:transform .4s var(--ease);
+  border-left:1px solid rgba(255,255,255,.08);
+}
+.nav-drawer.open{transform:translateX(0);}
+.nav-drawer a{color:rgba(255,255,255,.78); font-size:16px; font-weight:600; padding:13px 6px; border-bottom:1px solid rgba(255,255,255,.06);}
+.nav-drawer a.cta-pill{margin-top:18px; text-align:center; background:var(--gold); color:var(--ink); border-radius:10px; border-bottom:none;}
+.scrim{position:fixed; inset:0; background:rgba(8,18,38,.55); z-index:1050; opacity:0; visibility:hidden; transition:opacity .35s, visibility .35s;}
+.scrim.show{opacity:1; visibility:visible;}
+
+/* ============ LEGAL PAGE HERO ============ */
+.legal-hero{
+  background:linear-gradient(175deg, var(--navy) 0%, var(--ink) 100%);
+  padding:160px 6% 80px;
+}
+.legal-hero-inner{max-width:1380px; margin:0 auto;}
+.legal-crumb{font-family:'IBM Plex Mono',monospace; font-size:12px; color:rgba(255,255,255,.4); margin-bottom:24px;}
+.legal-crumb a:hover{color:var(--gold);}
+.legal-crumb span{margin:0 8px; color:var(--gold);}
+.legal-hero h1{font-size:clamp(32px,4.4vw,52px); color:#fff; letter-spacing:-1.6px; margin-bottom:18px;}
+.legal-hero h1 em{font-style:normal; color:var(--sky);}
+.legal-hero p{font-size:15.5px; color:rgba(255,255,255,.5); line-height:1.8; max-width:620px; margin-bottom:22px;}
+.legal-meta{display:flex; gap:24px; flex-wrap:wrap;}
+.legal-meta-item{font-family:'IBM Plex Mono',monospace; font-size:12px; color:rgba(255,255,255,.45);}
+.legal-meta-item b{color:var(--gold); font-weight:600;}
+
+/* ============ LEGAL SHELL (toc + content) ============ */
+.legal-shell{
+  max-width:1380px; margin:0 auto; padding:70px 6% 110px;
+  display:grid; grid-template-columns:270px 1fr; gap:64px; align-items:start;
+}
+.legal-toc{
+  position:sticky; top:110px;
+  background:var(--white); border:1px solid var(--line); border-radius:var(--r-lg);
+  padding:24px 22px; box-shadow:var(--shadow-sm);
+}
+.legal-toc-label{
+  font-family:'IBM Plex Mono',monospace; font-size:10.5px; font-weight:700; letter-spacing:1.6px;
+  text-transform:uppercase; color:var(--gold-deep); margin-bottom:14px; display:block;
+}
+.legal-toc ul{display:flex; flex-direction:column; gap:3px;}
+.legal-toc a{
+  display:block; font-size:13.3px; color:var(--muted); padding:8px 10px; border-radius:8px;
+  transition:.2s; font-weight:500; line-height:1.4;
+}
+.legal-toc a:hover{background:var(--paper); color:var(--ink);}
+.legal-toc a.active{background:rgba(28,95,209,.08); color:var(--ocean); font-weight:700;}
+
+.legal-content{min-width:0;}
+.legal-section{padding-bottom:46px; margin-bottom:46px; border-bottom:1px solid var(--line); scroll-margin-top:100px;}
+.legal-section:last-child{border-bottom:none; margin-bottom:0; padding-bottom:0;}
+.legal-num{
+  display:inline-flex; align-items:center; justify-content:center;
+  width:32px; height:32px; border-radius:9px; background:rgba(227,168,62,.13); color:var(--gold-deep);
+  font-family:'IBM Plex Mono',monospace; font-size:13px; font-weight:700; margin-bottom:14px;
+}
+.legal-section h2{font-size:23px; font-weight:800; margin-bottom:16px;}
+.legal-section p{font-size:14.6px; color:var(--muted); line-height:1.85; margin-bottom:14px;}
+.legal-section p:last-child{margin-bottom:0;}
+.legal-section ul{margin:0 0 14px 0; display:flex; flex-direction:column; gap:9px;}
+.legal-section ul li{
+  font-size:14.4px; color:var(--muted); line-height:1.7; padding-left:22px; position:relative;
+}
+.legal-section ul li::before{
+  content:''; position:absolute; left:0; top:9px; width:7px; height:7px; border-radius:50%; background:var(--gold);
+}
+.legal-section strong{color:var(--ink); font-weight:700;}
+.legal-table{width:100%; border-collapse:collapse; margin:18px 0; font-size:13.6px;}
+.legal-table th{background:var(--ink); color:#fff; text-align:left; padding:12px 16px; font-family:'Syne',sans-serif; font-weight:700; font-size:12.5px;}
+.legal-table td{padding:12px 16px; border-bottom:1px solid var(--line); color:var(--muted); vertical-align:top;}
+.legal-table tr:nth-child(even) td{background:var(--paper);}
+.legal-callout{
+  background:var(--paper); border-left:3px solid var(--gold); border-radius:0 12px 12px 0;
+  padding:18px 22px; margin:18px 0; font-size:13.8px; color:var(--ink-text); line-height:1.75;
+}
+.legal-callout i{color:var(--gold-deep); margin-right:8px;}
+.legal-callout.warn{border-left-color:var(--rose);}
+.legal-callout.warn i{color:var(--rose);}
+.legal-contact-box{background:var(--ink); border-radius:var(--r-lg); padding:34px 32px; margin-top:8px;}
+.legal-contact-box h3{color:#fff; font-size:18px; margin-bottom:14px;}
+.legal-contact-box .footer-contact-item{display:flex; gap:10px; font-size:13.6px; color:rgba(255,255,255,.55); margin-bottom:10px; line-height:1.6;}
+.legal-contact-box .footer-contact-item i{color:var(--gold); font-size:12.5px; margin-top:3px;}
+
+/* ============ FOOTER (shared) ============ */
+.footer{background:#04091a; border-top:1px solid rgba(255,255,255,.05);}
+.footer-top{max-width:1380px; margin:0 auto; padding:64px 6% 44px; display:grid; grid-template-columns:1.8fr 1fr 1fr 1.1fr; gap:46px;}
+.footer-brand h3{font-family:'Syne',sans-serif; color:#fff; font-size:18px; font-weight:800; margin-bottom:14px;}
+.footer-brand h3 em{color:var(--gold); font-style:normal;}
+.footer-brand p{font-size:13.5px; color:rgba(255,255,255,.35); line-height:1.75; max-width:270px; margin-bottom:22px;}
+.socials{display:flex; gap:9px;}
+.soc-btn{width:36px; height:36px; border-radius:9px; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.09); display:flex; align-items:center; justify-content:center; color:rgba(255,255,255,.5); font-size:13px; transition:.22s;}
+.soc-btn:hover{background:var(--ocean); border-color:var(--ocean); color:#fff;}
+.footer-col h4{font-family:'Syne',sans-serif; color:rgba(255,255,255,.65); font-size:11.5px; font-weight:800; text-transform:uppercase; letter-spacing:1.3px; margin-bottom:18px;}
+.footer-col ul{display:flex; flex-direction:column; gap:10px;}
+.footer-col ul li a{color:rgba(255,255,255,.36); font-size:13.5px; transition:color .2s, padding-left .2s;}
+.footer-col ul li a:hover{color:rgba(255,255,255,.8); padding-left:4px;}
+.footer-contact-item{display:flex; gap:10px; font-size:13.4px; color:rgba(255,255,255,.36); margin-bottom:11px; line-height:1.55;}
+.footer-contact-item i{color:var(--gold); font-size:12.5px; margin-top:3px;}
+.footer-bottom{border-top:1px solid rgba(255,255,255,.05); max-width:1380px; margin:0 auto; padding:22px 6%; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; font-size:12.5px; color:rgba(255,255,255,.25);}
+.footer-legal{display:flex; gap:20px;}
+.footer-legal a{color:rgba(255,255,255,.38);}
+.footer-legal a:hover{color:rgba(255,255,255,.75);}
+.footer-legal a.active{color:var(--gold);}
+
+.to-top{
+  position:fixed; bottom:26px; right:26px; width:48px; height:48px; border-radius:50%;
+  background:var(--ocean); color:#fff; border:none; font-size:16px;
+  display:flex; align-items:center; justify-content:center; cursor:pointer;
+  box-shadow:var(--shadow-md); opacity:0; visibility:hidden; transform:translateY(12px);
+  transition:opacity .3s, visibility .3s, transform .3s var(--ease), background .25s; z-index:500;
+}
+.to-top.show{opacity:1; visibility:visible; transform:translateY(0);}
+.to-top:hover{background:var(--gold); color:var(--ink);}
+
+@media (max-width:1100px){
+  .nav-links{display:none;}
+  .nav-toggle{display:flex;}
+  .legal-shell{grid-template-columns:1fr; gap:36px;}
+  .legal-toc{position:static;}
+  .footer-top{grid-template-columns:1fr 1fr;}
+}
+@media (max-width:720px){
+  .legal-hero{padding:140px 6% 60px;}
+  .footer-top{grid-template-columns:1fr; gap:32px;}
+  .footer-bottom{flex-direction:column; text-align:center;}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ NAVBAR ============ -->
+<nav class="navbar" id="navbar">
+  <a href="/" class="brand">
+    <img src="{% static 'images/logo.png' %}" alt="Global Smart Tourism logo"
+         onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+    <div class="brand-mark"><i class="fa-solid fa-route"></i></div>
+    <span class="brand-name">Global <em>Smart</em> Tourism</span>
+  </a>
+  <div class="nav-links">
+    <a href="/">Home</a>
+    <a href="/dashboard/">Dashboard</a>
+    <a href="/gallery/">Gallery</a>
+    <a href="/about/">About</a>
+    <a href="/contact/">Contact</a>
+    <a href="/login/">Login</a>
+    <a href="/signup/" class="cta-pill">Get Started</a>
+  </div>
+  <button class="nav-toggle" id="navToggle" aria-label="Toggle menu" aria-expanded="false" aria-controls="navDrawer">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<div class="scrim" id="scrim"></div>
+<div class="nav-drawer" id="navDrawer">
+  <a href="/">Home</a>
+  <a href="/about/">About</a>
+  <a href="/contact/">Contact</a>
+  <a href="/login/">Login</a>
+  <a href="/signup/" class="cta-pill">Get Started</a>
+</div>
+
+<!-- ============ HERO ============ -->
+<section class="legal-hero">
+  <div class="legal-hero-inner">
+    <p class="legal-crumb"><a href="/">Home</a><span>/</span>Terms of Use</p>
+    <p class="eyebrow on-dark">Legal</p>
+    <h1>The <em>Fine Print</em>, Written Plainly</h1>
+    <p>These Terms of Use govern your access to and use of Global Smart Tourism's website, app, and booking services. By booking a trip with us or creating an account, you're agreeing to the terms below — so it's worth a read before you click "Confirm Booking."</p>
+    <div class="legal-meta">
+      <span class="legal-meta-item">Effective Date: <b>January 1, 2026</b></span>
+      <span class="legal-meta-item">Last Updated: <b>June 29, 2026</b></span>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SHELL ============ -->
+<div class="legal-shell">
+  <aside class="legal-toc">
+    <span class="legal-toc-label">On This Page</span>
+    <ul id="tocList">
+      <li><a href="#acceptance">1. Acceptance of Terms</a></li>
+      <li><a href="#eligibility">2. Eligibility &amp; Accounts</a></li>
+      <li><a href="#bookings">3. Bookings &amp; Payments</a></li>
+      <li><a href="#cancellations">4. Cancellations &amp; Refunds</a></li>
+      <li><a href="#responsibilities">5. Traveller Responsibilities</a></li>
+      <li><a href="#pricing">6. Pricing &amp; Availability</a></li>
+      <li><a href="#ip">7. Intellectual Property</a></li>
+      <li><a href="#liability">8. Limitation of Liability</a></li>
+      <li><a href="#thirdparty">9. Third-Party Services</a></li>
+      <li><a href="#disputes">10. Disputes &amp; Governing Law</a></li>
+      <li><a href="#termination">11. Termination</a></li>
+      <li><a href="#changes">12. Changes to These Terms</a></li>
+      <li><a href="#contact">13. Contact Us</a></li>
+    </ul>
+  </aside>
+
+  <main class="legal-content">
+
+    <div class="legal-section" id="acceptance">
+      <span class="legal-num">01</span>
+      <h2>Acceptance of Terms</h2>
+      <p>By accessing or using Global Smart Tourism's website, mobile app, or booking services (the "Services"), you agree to be bound by these Terms of Use and our Privacy Policy. If you're using the Services on behalf of a group or organisation, you confirm you have the authority to bind that group to these terms.</p>
+    </div>
+
+    <div class="legal-section" id="eligibility">
+      <span class="legal-num">02</span>
+      <h2>Eligibility &amp; Account Registration</h2>
+      <p>You must be at least 18 years old and capable of entering a legally binding contract to create an account or make a booking with us. When you register, you agree to:</p>
+      <ul>
+        <li>Provide accurate, current, and complete information.</li>
+        <li>Keep your login credentials confidential and notify us immediately of any unauthorised use.</li>
+        <li>Accept responsibility for all activity that occurs under your account.</li>
+      </ul>
+    </div>
+
+    <div class="legal-section" id="bookings">
+      <span class="legal-num">03</span>
+      <h2>Bookings &amp; Payments</h2>
+      <p>When you submit a booking request, you're making an offer to purchase the selected travel service at the listed price. A booking is only confirmed once you receive a confirmation email or in-app notice from us — not merely upon submitting payment details.</p>
+      <ul>
+        <li>Full or partial payment may be required at the time of booking, depending on the package and supplier policy.</li>
+        <li>Prices are quoted in Indian Rupees (₹) unless stated otherwise, and may be subject to currency conversion fees for international cards.</li>
+        <li>You are responsible for ensuring your name and travel details exactly match your government-issued ID or passport, as airlines and hotels may deny boarding or check-in for mismatches.</li>
+      </ul>
+    </div>
+
+    <div class="legal-section" id="cancellations">
+      <span class="legal-num">04</span>
+      <h2>Cancellations &amp; Refunds</h2>
+      <p>Cancellation policies vary by package, hotel, and airline, and are displayed at the time of booking. As a general guide:</p>
+      <table class="legal-table">
+        <tr><th>Timing</th><th>Refund</th></tr>
+        <tr><td>30+ days before travel</td><td>90% of total amount (excluding processing fees)</td></tr>
+        <tr><td>15–29 days before travel</td><td>50% of total amount</td></tr>
+        <tr><td>Less than 15 days before travel</td><td>Non-refundable, unless the supplier's policy states otherwise</td></tr>
+      </table>
+      <p>Some discounted or promotional fares are non-refundable regardless of timing — this will always be disclosed before you complete payment. Refunds, where applicable, are processed within 7–10 business days to the original payment method.</p>
+      <div class="legal-callout warn"><i class="fa-solid fa-triangle-exclamation"></i>Flights, visas, and certain third-party-operated tours may carry stricter cancellation terms set by the supplier, which GST cannot override.</div>
+    </div>
+
+    <div class="legal-section" id="responsibilities">
+      <span class="legal-num">05</span>
+      <h2>Traveller Responsibilities</h2>
+      <ul>
+        <li>You are responsible for holding a valid passport, visa, and any required travel documentation for your destination.</li>
+        <li>You are responsible for checking destination-specific health, safety, and entry requirements before departure.</li>
+        <li>You agree to behave respectfully toward staff, guides, fellow travellers, and local communities throughout your trip.</li>
+        <li>We strongly recommend purchasing travel insurance; certain packages may require it as a condition of booking.</li>
+      </ul>
+    </div>
+
+    <div class="legal-section" id="pricing">
+      <span class="legal-num">06</span>
+      <h2>Pricing &amp; Availability</h2>
+      <p>All prices and availability are subject to change without notice until a booking is confirmed. In the rare case of a pricing error due to a technical glitch, we reserve the right to cancel the booking and issue a full refund, or contact you with a corrected price before proceeding.</p>
+    </div>
+
+    <div class="legal-section" id="ip">
+      <span class="legal-num">07</span>
+      <h2>Intellectual Property</h2>
+      <p>All content on our Services — including text, images, logos, itineraries, and design — is owned by or licensed to Global Smart Tourism and is protected by applicable intellectual property laws. You may not copy, reproduce, or redistribute our content for commercial purposes without written permission.</p>
+    </div>
+
+    <div class="legal-section" id="liability">
+      <span class="legal-num">08</span>
+      <h2>Limitation of Liability</h2>
+      <p>Global Smart Tourism acts as an intermediary connecting you with airlines, hotels, and local operators. While we carefully vet our partners, we are not liable for:</p>
+      <ul>
+        <li>Acts, errors, or omissions of third-party suppliers, including flight delays, hotel overbookings, or service quality at independently operated properties.</li>
+        <li>Loss or damage arising from events outside our reasonable control, including natural disasters, strikes, or government travel restrictions.</li>
+        <li>Indirect, incidental, or consequential damages arising from use of our Services, to the maximum extent permitted by law.</li>
+      </ul>
+      <p>Where liability cannot be excluded under applicable law, our total liability is limited to the amount you paid for the specific booking in question.</p>
+    </div>
+
+    <div class="legal-section" id="thirdparty">
+      <span class="legal-num">09</span>
+      <h2>Third-Party Services &amp; Links</h2>
+      <p>Our Services may link to or integrate with third-party websites, payment processors, or supplier platforms. We are not responsible for the content, accuracy, or practices of these third parties, and your use of them is governed by their own terms and privacy policies.</p>
+    </div>
+
+    <div class="legal-section" id="disputes">
+      <span class="legal-num">10</span>
+      <h2>Disputes &amp; Governing Law</h2>
+      <p>These Terms are governed by the laws of India. Any dispute arising out of or relating to these Terms or your use of our Services will first be attempted to be resolved through good-faith negotiation, and failing that, through arbitration or the courts of Mumbai, Maharashtra, which shall have exclusive jurisdiction.</p>
+    </div>
+
+    <div class="legal-section" id="termination">
+      <span class="legal-num">11</span>
+      <h2>Termination</h2>
+      <p>We may suspend or terminate your account if you violate these Terms, engage in fraudulent activity, or misuse the Services. You may close your account at any time by contacting support; confirmed bookings will still be honoured subject to their individual cancellation terms.</p>
+    </div>
+
+    <div class="legal-section" id="changes">
+      <span class="legal-num">12</span>
+      <h2>Changes to These Terms</h2>
+      <p>We may revise these Terms periodically to reflect changes in our Services or legal obligations. Continued use of the Services after changes take effect constitutes acceptance of the revised Terms. We'll always update the "Last Updated" date above when changes are made.</p>
+    </div>
+
+    <div class="legal-section" id="contact">
+      <span class="legal-num">13</span>
+      <h2>Contact Us</h2>
+      <p>Questions about these Terms? Our support team is happy to help.</p>
+      <div class="legal-contact-box">
+        <h3>Global Smart Tourism — Support Team</h3>
+        <div class="footer-contact-item"><i class="fa-solid fa-envelope"></i> support@gst.com</div>
+        <div class="footer-contact-item"><i class="fa-solid fa-phone"></i> +91 98765 43210</div>
+        <div class="footer-contact-item"><i class="fa-solid fa-location-dot"></i> Mumbai &middot; Dubai &middot; Coimbatore</div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- ============ FOOTER ============ -->
+<footer class="footer">
+  <div class="footer-top">
+    <div class="footer-brand">
+      <h3>Global <em>Smart</em> Tourism</h3>
+      <p>Premium travel operations and destination management — delivering unforgettable global experiences since 2012.</p>
+      <div class="socials">
+        <a href="#" class="soc-btn" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+        <a href="#" class="soc-btn" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+        <a href="#" class="soc-btn" aria-label="X / Twitter"><i class="fa-brands fa-x-twitter"></i></a>
+        <a href="#" class="soc-btn" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
+        <a href="#" class="soc-btn" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h4>Explore</h4>
+      <ul>
+        <li><a href="/packages/">Tour Packages</a></li>
+        <li><a href="/hotels/">Partner Hotels</a></li>
+        <li><a href="/bookings/">My Bookings</a></li>
+        <li><a href="/payments/">Payments</a></li>
+        <li><a href="/about/">About Us</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Destinations</h4>
+      <ul>
+        <li><a href="/packages/">Goa</a></li>
+        <li><a href="/packages/">Kerala</a></li>
+        <li><a href="/packages/">Dubai</a></li>
+        <li><a href="/packages/">Maldives</a></li>
+        <li><a href="/packages/">Paris</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Contact Us</h4>
+      <div class="footer-contact-item"><i class="fa-solid fa-envelope"></i> support@gst.com</div>
+      <div class="footer-contact-item"><i class="fa-solid fa-phone"></i> +91 98765 43210</div>
+      <div class="footer-contact-item"><i class="fa-solid fa-location-dot"></i> Mumbai &middot; Dubai &middot; Coimbatore</div>
+      <div class="footer-contact-item"><i class="fa-solid fa-clock"></i> Mon–Sat, 9am–7pm</div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>&copy; 2026 Global Smart Tourism. All Rights Reserved.</span>
+    <div class="footer-legal">
+      <a href="/privacy/">Privacy Policy</a>
+      <a href="/terms/" class="active">Terms of Use</a>
+      <a href="/cookies/">Cookies</a>
+    </div>
+  </div>
+</footer>
+
+<button class="to-top" id="toTop" aria-label="Back to top"><i class="fa-solid fa-arrow-up"></i></button>
+
+<script>
+  const navbar = document.getElementById('navbar');
+  const toTopBtn = document.getElementById('toTop');
+  window.addEventListener('scroll', () => {
+    navbar.classList.toggle('scrolled', window.scrollY > 40);
+    toTopBtn.classList.toggle('show', window.scrollY > 600);
+  }, { passive: true });
+  toTopBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+  const navToggle = document.getElementById('navToggle');
+  const navDrawer = document.getElementById('navDrawer');
+  const scrim = document.getElementById('scrim');
+  function closeDrawer(){
+    navDrawer.classList.remove('open');
+    navToggle.classList.remove('open');
+    navToggle.setAttribute('aria-expanded', 'false');
+    scrim.classList.remove('show');
+  }
+  navToggle.addEventListener('click', () => {
+    const open = navDrawer.classList.toggle('open');
+    navToggle.classList.toggle('open', open);
+    navToggle.setAttribute('aria-expanded', String(open));
+    scrim.classList.toggle('show', open);
+  });
+  scrim.addEventListener('click', closeDrawer);
+  navDrawer.querySelectorAll('a').forEach(a => a.addEventListener('click', closeDrawer));
+
+  const sections = document.querySelectorAll('.legal-section');
+  const tocLinks = document.querySelectorAll('#tocList a');
+  const tocObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        tocLinks.forEach(l => l.classList.remove('active'));
+        const match = document.querySelector(`#tocList a[href="#${entry.target.id}"]`);
+        if (match) match.classList.add('active');
+      }
+    });
+  }, { rootMargin: '-40% 0px -50% 0px' });
+  sections.forEach(s => tocObserver.observe(s));
+</script>
+
+</body>
+</html>

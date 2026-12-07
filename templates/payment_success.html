@@ -1,0 +1,310 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Payment Successful | Global Smart Tourism</title>
+<script src="{% static 'js/main.js' %}"></script>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+
+body {
+  background: linear-gradient(rgba(0,0,0,0.55), rgba(0,0,0,0.55)),
+              url("{% static 'images/hero.jpg' %}");
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+  min-height: 100vh;
+}
+
+.navbar {
+  background: #0f172a;
+  padding: 16px 40px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #1e293b;
+}
+.nav-brand { display: flex; align-items: center; gap: 12px; }
+.nav-logo {
+  width: 36px; height: 36px;
+  background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+}
+.navbar h2 { color: #fff; font-size: 18px; font-weight: 700; }
+.nav-status { color: #86efac; font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+
+.hero-section {
+  background: linear-gradient(135deg, #052e16 0%, #0f172a 100%);
+  text-align: center;
+  padding: 50px 40px 36px;
+}
+.check-ring {
+  width: 80px; height: 80px;
+  border-radius: 50%;
+  background: #16a34a;
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 20px;
+  font-size: 36px;
+  border: 5px solid #dcfce7;
+  animation: pop 0.4s ease;
+}
+@keyframes pop {
+  0%   { transform: scale(0.4); opacity: 0; }
+  70%  { transform: scale(1.1); }
+  100% { transform: scale(1);   opacity: 1; }
+}
+.hero-section h1 { color: #fff; font-size: 28px; font-weight: 800; margin-bottom: 8px; }
+.hero-section p  { color: #86efac; font-size: 15px; margin-bottom: 28px; }
+
+.progress-steps {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0;
+}
+.step-item { display: flex; align-items: center; gap: 7px; font-size: 12px; color: #86efac; font-weight: 600; }
+.step-dot {
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  background: #16a34a;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; color: #fff; font-weight: 800;
+}
+.step-dot.pending { background: #374151; }
+.step-line { width: 50px; height: 2px; background: #166534; margin: 0 6px; }
+
+.container {
+  width: 92%;
+  max-width: 1200px;
+  margin: 30px auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px;
+}
+.full-width { grid-column: 1 / -1; }
+
+.card {
+  background: #fff;
+  border-radius: 18px;
+  padding: 24px;
+  border: 1px solid #e2e8f0;
+}
+.card-title {
+  font-size: 15px; font-weight: 700;
+  color: #1e3a5f;
+  margin-bottom: 16px;
+  display: flex; align-items: center; gap: 8px;
+}
+
+.info-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 9px 0;
+  border-bottom: 1px solid #f1f5f9;
+  font-size: 13px;
+}
+.info-row:last-child { border: none; }
+.info-label { color: #64748b; font-weight: 500; }
+.info-val   { color: #1e293b; font-weight: 600; text-align: right; }
+
+.badge-confirmed {
+  background: #dcfce7; color: #15803d;
+  padding: 3px 12px; border-radius: 20px;
+  font-size: 11px; font-weight: 700;
+}
+
+.total-box {
+  background: #f0fdf4;
+  border-radius: 12px;
+  padding: 14px 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 16px;
+  border: 1px solid #bbf7d0;
+}
+.total-label { font-size: 14px; color: #16a34a; font-weight: 700; }
+.total-amount { font-size: 26px; font-weight: 800; color: #15803d; }
+
+.destination-img {
+  width: 100%;
+  height: 140px;
+  border-radius: 12px;
+  object-fit: cover;
+  border: 2px solid #e2e8f0;
+  display: block;
+  margin-top: 14px;
+  position: relative;
+}
+.img-wrapper { position: relative; margin-top: 14px; }
+.img-wrapper img {
+  width: 100%; height: 140px;
+  border-radius: 12px; object-fit: cover;
+  display: block; border: 2px solid #e2e8f0;
+}
+.img-caption {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  background: rgba(0,0,0,0.5);
+  color: #fff; font-size: 12px; font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 0 0 12px 12px;
+}
+
+.whats-next { display: flex; flex-direction: column; gap: 12px; }
+.next-item {
+  display: flex; align-items: flex-start;
+  gap: 12px; padding: 14px;
+  border-radius: 12px; background: #f8fafc;
+  border: 1px solid #e2e8f0;
+}
+.next-icon {
+  width: 36px; height: 36px;
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; flex-shrink: 0;
+}
+.next-text p    { font-size: 14px; font-weight: 700; color: #1e293b; margin: 0 0 3px; }
+.next-text span { font-size: 12px; color: #64748b; line-height: 1.5; }
+
+.btn-row { display: flex; gap: 12px; margin-top: 18px; }
+.btn-primary {
+  flex: 1; padding: 14px;
+  background: linear-gradient(135deg, #2563eb, #1d4ed8);
+  color: #fff; border: none; border-radius: 12px;
+  font-size: 15px; font-weight: 700;
+  text-decoration: none; text-align: center;
+  display: block; transition: 0.2s;
+}
+.btn-primary:hover { background: linear-gradient(135deg, #1d4ed8, #1e40af); }
+.btn-outline {
+  flex: 1; padding: 14px;
+  background: #fff; color: #2563eb;
+  border: 2px solid #2563eb; border-radius: 12px;
+  font-size: 15px; font-weight: 700;
+  text-decoration: none; text-align: center;
+  display: block; transition: 0.2s;
+}
+.btn-outline:hover { background: #eff6ff; }
+
+.support-bar {
+  background: #0f172a;
+  padding: 16px 40px;
+  display: flex;
+  justify-content: center;
+  gap: 40px;
+  flex-wrap: wrap;
+}
+.sup-item { display: flex; align-items: center; gap: 7px; color: #94a3b8; font-size: 13px; }
+
+@media (max-width: 800px) {
+  .container { grid-template-columns: 1fr; }
+  .full-width { grid-column: 1; }
+  .btn-row { flex-direction: column; }
+  .progress-steps { flex-wrap: wrap; gap: 8px; }
+}
+</style>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="nav-brand">
+    <div class="nav-logo">✈</div>
+    <h2>Global Smart Tourism</h2>
+  </div>
+  <div class="nav-status">✅ Booking Confirmed</div>
+</nav>
+
+<div class="hero-section">
+  <div class="check-ring">✓</div>
+  <h1>Payment Successful!</h1>
+  <p>Your booking is confirmed. Get ready for an unforgettable journey.</p>
+
+  <div class="progress-steps">
+    <div class="step-item"><div class="step-dot">✓</div> Booked</div>
+    <div class="step-line"></div>
+    <div class="step-item"><div class="step-dot">✓</div> Paid</div>
+    <div class="step-line"></div>
+    <div class="step-item"><div class="step-dot">✓</div> Confirmed</div>
+    <div class="step-line"></div>
+    <div class="step-item"><div class="step-dot pending">✈</div> Travel</div>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- Booking Summary -->
+  <div class="card">
+    <div class="card-title">📋 Booking Summary</div>
+    <div class="info-row"><span class="info-label">Booking ID</span><span class="info-val">#GST-{{ booking.id }}</span></div>
+    <div class="info-row"><span class="info-label">Package</span><span class="info-val">{{ booking.package.package_name }}</span></div>
+    <div class="info-row"><span class="info-label">Destination</span><span class="info-val">{{ booking.package.destination }}</span></div>
+    <div class="info-row"><span class="info-label">Travel Date</span><span class="info-val">{{ booking.travel_date }}</span></div>
+    <div class="info-row"><span class="info-label">Persons</span><span class="info-val">{{ booking.persons }}</span></div>
+    <div class="info-row"><span class="info-label">Status</span><span class="info-val"><span class="badge-confirmed">Confirmed</span></span></div>
+    <div class="total-box">
+      <span class="total-label">Amount Paid</span>
+      <span class="total-amount">₹ {{ booking.total_amount }}</span>
+    </div>
+  </div>
+
+  <!-- Customer Details + Image -->
+  <div class="card">
+    <div class="card-title">👤 Customer Details</div>
+    <div class="info-row"><span class="info-label">Name</span><span class="info-val">{{ booking.customer.full_name }}</span></div>
+    <div class="info-row"><span class="info-label">Email</span><span class="info-val">{{ booking.customer.email }}</span></div>
+    <div class="info-row"><span class="info-label">Phone</span><span class="info-val">{{ booking.customer.phone }}</span></div>
+    <div class="info-row"><span class="info-label">Payment via</span><span class="info-val">{{ payment_method }}</span></div>
+    <div class="img-wrapper">
+      <img src="{% static 'images/pay.jpg' %}" alt="Destination">
+      <div class="img-caption">{{ booking.package.destination }}</div>
+    </div>
+  </div>
+
+  <!-- What Happens Next -->
+  <div class="card full-width">
+    <div class="card-title">🗺 What happens next?</div>
+    <div class="whats-next">
+      <div class="next-item">
+        <div class="next-icon" style="background:#dcfce7">📧</div>
+        <div class="next-text">
+          <p>Confirmation email sent</p>
+          <span>A full booking confirmation with itinerary details has been sent to {{ booking.customer.email }}.</span>
+        </div>
+      </div>
+      <div class="next-item">
+        <div class="next-icon" style="background:#dbeafe">📞</div>
+        <div class="next-text">
+          <p>Our team will call you</p>
+          <span>A travel expert will contact you within 24 hours to finalize your itinerary and hotel preferences.</span>
+        </div>
+      </div>
+      <div class="next-item">
+        <div class="next-icon" style="background:#fef9c3">🎒</div>
+        <div class="next-text">
+          <p>Prepare for your trip</p>
+          <span>Check our travel guide for packing tips, local weather forecasts, and destination highlights.</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <a href="/" class="btn-primary">Go to Home</a>
+      <a href="/success/" class="btn-outline">View My Bookings</a>
+    </div>
+  </div>
+
+</div>
+
+<div class="support-bar">
+  <div class="sup-item">📞 +91 98765 00000</div>
+  <div class="sup-item">✉ support@globaltourism.com</div>
+  <div class="sup-item">🕐 24/7 Customer Support</div>
+</div>
+
+</body>
+</html>

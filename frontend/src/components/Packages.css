@@ -1,0 +1,806 @@
+/* ==========================================================================
+   Packages.css
+   Design language: "Travel Dossier" — passport-stamp badges, ticket-stub
+   dividers, airport-code monograms. Built for a single-traveler tour site.
+   ========================================================================== */
+
+@import url("https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap");
+
+/* Packages.css — BEFORE */
+:root {
+  --ink: #0b2e33;
+  --ink-soft: #3e5c60;
+  --ink-faint: #6d8689;
+  --paper: #fbf7f0;
+  --paper-dim: #f1ead9;
+  --paper-card: #ffffff;
+  --gold: #c99a3b;
+  --gold-deep: #a67c2e;
+  --gold-pale: #f3e6c6;
+  --line: rgba(11, 46, 51, 0.14);
+  --line-strong: rgba(11, 46, 51, 0.28);
+  --shadow: 0 18px 40px rgba(11, 46, 33, 0.12);
+  --shadow-soft: 0 8px 20px rgba(11, 46, 33, 0.08);
+  --radius: 18px;
+  --radius-sm: 10px;
+  --font-display: "Fraunces", serif;
+  --font-body: "Inter", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+}
+
+[data-theme="dark"] {
+  --ink: #f1ead9;
+  --ink-soft: #cfd9d6;
+  --ink-faint: #8fa3a1;
+  --paper: #0b2226;
+  --paper-dim: #10292d;
+  --paper-card: #123338;
+  --gold: #e0b45c;
+  --gold-deep: #f3c96b;
+  --gold-pale: #2c2413;
+  --line: rgba(241, 234, 217, 0.14);
+  --line-strong: rgba(241, 234, 217, 0.26);
+  --shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+  --shadow-soft: 0 8px 20px rgba(0, 0, 0, 0.25);
+}
+
+.pkg-root {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  transition: background 0.3s ease, color 0.3s ease;
+  min-height: 100vh;
+}
+
+/* Defensive reset — neutralizes inherited global styles from the host app
+   (e.g. CRA's `.App { text-align: center }`) that would otherwise center
+   every paragraph, list item, and heading on this page. Specific
+   "intentionally centered" elements below override this again. */
+.pkg-root,
+.pkg-root * {
+  text-align: left !important;
+}
+
+/* Packages.css — AFTER (scoped, no more collision) */
+.pkg-root {
+  --ink: #0b2e33;
+  --ink-soft: #3e5c60;
+  --ink-faint: #6d8689;
+  --paper: #fbf7f0;
+  --paper-dim: #f1ead9;
+  --paper-card: #ffffff;
+  --gold: #c99a3b;
+  --gold-deep: #a67c2e;
+  --gold-pale: #f3e6c6;
+  --line: rgba(11, 46, 51, 0.14);
+  --line-strong: rgba(11, 46, 51, 0.28);
+  --shadow: 0 18px 40px rgba(11, 46, 33, 0.12);
+  --shadow-soft: 0 8px 20px rgba(11, 46, 33, 0.08);
+  --radius: 18px;
+  --radius-sm: 10px;
+  --font-display: "Fraunces", serif;
+  --font-body: "Inter", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+}
+
+[data-theme="dark"] .pkg-root {
+  --ink: #f1ead9;
+  --ink-soft: #cfd9d6;
+  --ink-faint: #8fa3a1;
+  --paper: #0b2226;
+  --paper-dim: #10292d;
+  --paper-card: #123338;
+  --gold: #e0b45c;
+  --gold-deep: #f3c96b;
+  --gold-pale: #2c2413;
+  --line: rgba(241, 234, 217, 0.14);
+  --line-strong: rgba(241, 234, 217, 0.26);
+  --shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+  --shadow-soft: 0 8px 20px rgba(0, 0, 0, 0.25);
+}
+
+.pkg-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold-deep);
+}
+
+.pkg-eyebrow::before {
+  content: "";
+  width: 22px;
+  height: 1px;
+  background: var(--gold-deep);
+  display: inline-block;
+}
+
+/* ---------- Section shell ---------- */
+.pkg-section {
+  padding: 64px 6vw;
+}
+
+.pkg-section-head {
+  max-width: 720px;
+  margin-bottom: 40px;
+}
+
+.pkg-section-head h2 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(28px, 3.6vw, 42px);
+  margin: 10px 0 12px;
+  line-height: 1.15;
+}
+
+.pkg-section-head p {
+  color: var(--ink-soft);
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+/* ---------- Grid + toolbar ---------- */
+.pkg-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 32px;
+}
+
+.pkg-chip {
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  color: var(--ink-soft);
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  font-family: var(--font-body);
+}
+
+.pkg-chip:hover {
+  border-color: var(--gold-deep);
+  color: var(--gold-deep);
+}
+
+.pkg-chip.active {
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
+}
+
+.pkg-clear {
+  font-size: 13px;
+  color: var(--gold-deep);
+  text-decoration: underline;
+  cursor: pointer;
+  background: none;
+  border: none;
+  font-family: var(--font-body);
+}
+
+.pkg-result-count {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  color: var(--ink-faint);
+  margin-bottom: 22px;
+}
+
+/* Fixed 3-per-row grid on desktop. Degrades to 2 then 1 column on
+   narrower screens so cards don't get squeezed unreadably thin. */
+.pkg-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 26px;
+}
+
+@media (max-width: 900px) {
+  .pkg-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 560px) {
+  .pkg-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.pkg-empty {
+  padding: 60px 20px;
+  text-align: center;
+  color: var(--ink-soft);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius);
+}
+
+/* ---------- Card ---------- */
+.pkg-card {
+  background: var(--paper-card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  position: relative;
+  text-align: left;
+}
+
+.pkg-card:hover {
+  transform: translateY(-6px);
+  box-shadow: var(--shadow);
+}
+
+.pkg-card:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.pkg-card-media {
+  position: relative;
+  height: 190px;
+  overflow: hidden;
+  background: linear-gradient(135deg, var(--ink) 0%, var(--ink-soft) 100%);
+}
+
+.pkg-card-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s ease;
+  display: block;
+}
+
+.pkg-card:hover .pkg-card-media img {
+  transform: scale(1.06);
+}
+
+.pkg-card-media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(11, 46, 33, 0) 55%, rgba(11, 46, 33, 0.55) 100%);
+}
+
+.pkg-code {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: #fff;
+  background: rgba(11, 46, 33, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  padding: 4px 9px;
+  border-radius: 6px;
+  backdrop-filter: blur(3px);
+  z-index: 2;
+}
+
+/* passport-stamp tag badge — the signature element */
+.pkg-stamp {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 68px;
+  height: 68px;
+  border: 2px dashed var(--gold);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: rotate(-12deg);
+  background: rgba(251, 247, 240, 0.9);
+  z-index: 2;
+}
+
+[data-theme="dark"] .pkg-stamp {
+  background: rgba(11, 34, 38, 0.85);
+}
+
+.pkg-stamp span {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--gold-deep);
+  text-align: center;
+  line-height: 1.2;
+}
+
+.pkg-card-dest {
+  position: absolute;
+  bottom: 12px;
+  left: 16px;
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 600;
+  z-index: 2;
+}
+
+.pkg-card-body {
+  padding: 18px 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+}
+
+.pkg-card-name {
+  font-weight: 700;
+  font-size: 15.5px;
+  line-height: 1.3;
+}
+
+.pkg-tagline {
+  font-size: 13.5px;
+  color: var(--ink-soft);
+  line-height: 1.5;
+  min-height: 38px;
+}
+
+.pkg-highlights {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 2px 0 4px;
+}
+
+.pkg-highlight-chip {
+  font-size: 11px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: var(--paper-dim);
+  color: var(--ink-soft);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.pkg-card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12.5px;
+  color: var(--ink-faint);
+  border-top: 1px dashed var(--line-strong);
+  padding-top: 12px;
+  margin-top: auto;
+}
+
+.pkg-rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--gold-deep);
+  font-weight: 700;
+}
+
+.pkg-card-footer {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-top: 6px;
+}
+
+.pkg-price-label {
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-faint);
+  display: block;
+}
+
+.pkg-price {
+  font-family: var(--font-display);
+  font-size: 21px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.pkg-price small {
+  font-family: var(--font-body);
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--ink-faint);
+}
+
+.pkg-view-btn {
+  border: 1px solid var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 13px;
+  padding: 9px 16px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.pkg-card:hover .pkg-view-btn {
+  background: var(--gold-deep);
+  border-color: var(--gold-deep);
+}
+
+/* ==========================================================================
+   Detail view — "boarding pass / dossier"
+   ========================================================================== */
+
+.pkg-detail {
+  animation: pkgFadeIn 0.35s ease;
+}
+
+@keyframes pkgFadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.pkg-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: none;
+  border: none;
+  color: var(--ink-soft);
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  margin-bottom: 28px;
+  padding: 0;
+}
+
+.pkg-back:hover {
+  color: var(--gold-deep);
+}
+
+.pkg-hero-card {
+  position: relative;
+  border-radius: 22px;
+  overflow: hidden;
+  min-height: 340px;
+  display: flex;
+  align-items: flex-end;
+  background: linear-gradient(135deg, var(--ink), var(--ink-soft));
+  margin-bottom: -50px;
+}
+
+.pkg-hero-card img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.pkg-hero-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(11, 46, 33, 0.05) 30%, rgba(11, 46, 33, 0.85) 100%);
+}
+
+.pkg-hero-content {
+  position: relative;
+  z-index: 2;
+  padding: 40px;
+  color: #fff;
+}
+
+.pkg-hero-code {
+  font-family: var(--font-mono);
+  letter-spacing: 0.14em;
+  font-size: 13px;
+  text-transform: uppercase;
+  opacity: 0.85;
+  margin-bottom: 10px;
+}
+
+.pkg-hero-content h1 {
+  font-family: var(--font-display);
+  font-size: clamp(30px, 4vw, 48px);
+  font-weight: 600;
+  margin: 0 0 8px;
+}
+
+.pkg-hero-content p {
+  font-size: 16px;
+  max-width: 560px;
+  opacity: 0.9;
+}
+
+/* Ticket stub */
+.pkg-ticket {
+  position: relative;
+  z-index: 3;
+  max-width: 920px;
+  margin: 0 auto 50px;
+  background: var(--paper-card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 34px 40px 40px;
+}
+
+.pkg-ticket-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+  padding-bottom: 26px;
+  margin-bottom: 26px;
+  border-bottom: 1px dashed var(--line-strong);
+}
+
+.pkg-ticket-item .label {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-faint);
+  display: block;
+  margin-bottom: 6px;
+}
+
+.pkg-ticket-item .value {
+  font-weight: 700;
+  font-size: 16px;
+}
+
+.pkg-ticket-item .value.price {
+  font-family: var(--font-display);
+  font-size: 24px;
+  color: var(--gold-deep);
+}
+
+.pkg-detail-body {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 0 6vw 80px;
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  gap: 44px;
+}
+
+@media (max-width: 860px) {
+  .pkg-detail-body { grid-template-columns: 1fr; padding: 0 5vw 60px; }
+  .pkg-ticket-row { grid-template-columns: repeat(2, 1fr); }
+}
+
+.pkg-detail-main h3, .pkg-detail-side h3 {
+  font-family: var(--font-display);
+  font-size: 21px;
+  font-weight: 600;
+  margin: 0 0 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.pkg-detail-main h3::before, .pkg-detail-side h3::before {
+  content: "";
+  width: 26px;
+  height: 2px;
+  background: var(--gold);
+  display: inline-block;
+}
+
+.pkg-overview {
+  font-size: 15.5px;
+  line-height: 1.7;
+  color: var(--ink-soft);
+  margin-bottom: 36px;
+}
+
+.pkg-itinerary {
+  list-style: none;
+  margin: 0 0 36px;
+  padding: 0;
+  border-left: 2px solid var(--line-strong);
+}
+
+.pkg-itinerary li {
+  position: relative;
+  padding: 0 0 24px 26px;
+}
+
+.pkg-itinerary li:last-child {
+  padding-bottom: 0;
+}
+
+.pkg-itinerary li::before {
+  content: "";
+  position: absolute;
+  left: -7px;
+  top: 4px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--paper);
+  border: 2px solid var(--gold-deep);
+}
+
+.pkg-itinerary .day-tag {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--gold-deep);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 700;
+}
+
+.pkg-itinerary .day-title {
+  font-weight: 700;
+  font-size: 15.5px;
+  margin: 3px 0 4px;
+}
+
+.pkg-itinerary .day-detail {
+  font-size: 14px;
+  color: var(--ink-soft);
+  line-height: 1.55;
+}
+
+.pkg-places-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 12px;
+  margin-bottom: 36px;
+}
+
+.pkg-place-card {
+  position: relative;
+  border-radius: 12px;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  background: var(--paper-dim);
+  border: 1px solid var(--line);
+}
+
+.pkg-place-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.35s ease;
+}
+
+.pkg-place-card:hover img {
+  transform: scale(1.08);
+}
+
+.pkg-place-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(11, 46, 33, 0) 45%, rgba(11, 46, 33, 0.78) 100%);
+}
+
+.pkg-place-card span {
+  position: absolute;
+  bottom: 8px;
+  left: 10px;
+  right: 8px;
+  z-index: 2;
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.pkg-taglist {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 36px;
+}
+
+.pkg-taglist span {
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--paper-dim);
+  border: 1px solid var(--line);
+}
+
+.pkg-list-box {
+  background: var(--paper-dim);
+  border-radius: var(--radius-sm);
+  padding: 22px 22px 6px;
+  margin-bottom: 22px;
+}
+
+.pkg-list-box ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.pkg-list-box li {
+  font-size: 14px;
+  padding: 0 0 16px 24px;
+  position: relative;
+  color: var(--ink-soft);
+  line-height: 1.5;
+}
+
+.pkg-list-box.inclusions li::before {
+  content: "✓";
+  position: absolute;
+  left: 0;
+  color: var(--gold-deep);
+  font-weight: 700;
+}
+
+.pkg-list-box.exclusions li::before {
+  content: "✕";
+  position: absolute;
+  left: 0;
+  color: var(--ink-faint);
+  font-weight: 700;
+}
+
+.pkg-transport-list {
+  list-style: none;
+  margin: 0 0 22px;
+  padding: 0;
+}
+
+.pkg-transport-list li {
+  font-size: 14px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink-soft);
+}
+
+.pkg-cta-box {
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  padding: 22px;
+  text-align: center;
+}
+
+.pkg-cta-box .best-time {
+  font-size: 13px;
+  color: var(--ink-faint);
+  margin-bottom: 14px;
+}
+
+.pkg-cta-btn {
+  width: 100%;
+  padding: 13px;
+  border-radius: 999px;
+  border: none;
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 700;
+  font-size: 14.5px;
+  cursor: pointer;
+  transition: background 0.2s ease;
+  font-family: var(--font-body);
+}
+
+.pkg-cta-btn:hover {
+  background: var(--gold-deep);
+}
+
+@media (max-width: 520px) {
+  .pkg-section { padding: 44px 6vw; }
+  .pkg-ticket { padding: 26px 22px 28px; }
+  .pkg-hero-content { padding: 26px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pkg-card, .pkg-card-media img, .pkg-detail { transition: none; animation: none; }
+}

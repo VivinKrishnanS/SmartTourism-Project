@@ -1,0 +1,991 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Apply saved theme BEFORE paint, so there's no flash of the wrong theme -->
+    <script>
+        (function () {
+            var saved = localStorage.getItem('theme');
+            var theme = saved || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+            document.documentElement.setAttribute('data-theme', theme);
+        })();
+    </script>
+
+    <title>Tour Packages | Global Smart Tourism</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@500;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="{% static 'js/main.js' %}" defer></script>
+
+    <style>
+        :root {
+            --ink:        #080f1f;
+            --ink-soft:   #1a2744;
+            --ocean:      #1558c0;
+            --ocean-lite: #2d78e8;
+            --gold:       #f0b429;
+            --gold-dim:   rgba(240,180,41,0.15);
+            --foam:       #f2f6fd;
+            --mist:       #e4edf9;
+            --white:      #ffffff;
+            --text:       #2d3f5c;
+            --muted:      #7489a8;
+            --border:     #d8e5f5;
+            --heading:    var(--ink);
+            --card-shad:  0 4px 24px rgba(8,15,31,0.07);
+            --ease:       cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* ── DARK THEME ── */
+        [data-theme="dark"] {
+            --foam:      #0a1421;
+            --mist:      #16243b;
+            --white:     #121f33;
+            --text:      #ccdaf0;
+            --muted:     #84a1c5;
+            --border:    #243752;
+            --heading:   #f3f7fe;
+            --card-shad: 0 4px 24px rgba(0,0,0,0.4);
+        }
+
+        *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--foam);
+            color: var(--text);
+            padding-top: 72px;
+            overflow-x: hidden;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .pkg-card, .stat-cell, .stats-strip, .empty, .f-chip,
+        .why-card, .footer-col, .footer-brand, .wishlist-btn {
+            transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+        }
+
+        /* ════════════════════════════════
+           NAVBAR
+        ════════════════════════════════ */
+        .navbar {
+            position: fixed; top:0; left:0; width:100%; z-index:1000;
+            height: 72px;
+            background: rgba(8,15,31,0.96);
+            backdrop-filter: blur(18px) saturate(180%);
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            display: flex; align-items: center;
+            justify-content: space-between;
+            padding: 0 5%;
+        }
+
+        .brand { display: flex; align-items: center; gap: 11px; text-decoration: none; }
+        .brand-logo { width: 38px; height: 38px; border-radius: 10px; object-fit: cover; }
+        .brand-icon {
+            width: 38px; height: 38px; border-radius: 10px;
+            background: linear-gradient(135deg, var(--ocean), var(--ocean-lite));
+            display: none; align-items: center; justify-content: center;
+            font-size: 16px; color: #fff;
+        }
+        .brand-name { font-family: 'Syne', sans-serif; color: #fff; font-size: 19px; font-weight: 800; letter-spacing: -0.4px; }
+        .brand-name em { color: var(--gold); font-style: normal; }
+
+        .nav-links { display: flex; list-style: none; align-items: center; gap: 4px; }
+        .nav-links a {
+            color: rgba(255,255,255,0.78);
+            text-decoration: none; font-size: 13.5px; font-weight: 500;
+            padding: 8px 14px; border-radius: 8px;
+            border: 1px solid transparent;
+            transition: all 0.22s var(--ease);
+        }
+        .nav-links a:hover { color: #fff; background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.1); }
+        .nav-links a.nav-cta { background: var(--ocean); color: #fff; border-color: var(--ocean); font-weight: 600; }
+        .nav-links a.nav-cta:hover { background: var(--ocean-lite); border-color: var(--ocean-lite); box-shadow: 0 6px 20px rgba(59,130,246,0.35); }
+        .nav-links a.active { color: var(--gold); background: var(--gold-dim); border-color: rgba(240,180,41,0.28); }
+        .nav-links a.logout { color: #f87171; background: rgba(239,68,68,0.1); border-color: rgba(239,68,68,0.25); }
+        .nav-links a.logout:hover { background: #ef4444; border-color: #ef4444; color: #fff; }
+
+        .theme-toggle-btn {
+            width: 34px; height: 34px; border-radius: 9px;
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.13);
+            color: rgba(255,255,255,0.78);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 14px; cursor: pointer;
+            transition: all 0.22s var(--ease);
+        }
+        .theme-toggle-btn:hover { background: var(--ocean); border-color: var(--ocean); color: #fff; }
+
+        /* ════════════════════════════════
+           HERO
+        ════════════════════════════════ */
+        .hero { position: relative; background: var(--ink); overflow: hidden; padding: 80px 5% 88px; text-align: center; }
+
+        .orb { position: absolute; border-radius: 50%; filter: blur(80px); pointer-events: none; }
+        .orb-1 { width: 520px; height: 520px; top: -180px; left: -140px; background: radial-gradient(circle, rgba(21,88,192,0.4) 0%, transparent 70%); animation: orb-move 10s ease-in-out infinite alternate; }
+        .orb-2 { width: 420px; height: 420px; bottom: -160px; right: -80px; background: radial-gradient(circle, rgba(240,180,41,0.22) 0%, transparent 70%); animation: orb-move 13s ease-in-out infinite alternate-reverse; }
+        .orb-3 { width: 280px; height: 280px; top: 30px; right: 20%; background: radial-gradient(circle, rgba(45,120,232,0.18) 0%, transparent 70%); animation: orb-move 8s ease-in-out infinite alternate; }
+
+        @keyframes orb-move { from { transform: translate(0,0) scale(1); } to { transform: translate(30px, 25px) scale(1.08); } }
+
+        .hero-inner { position: relative; z-index: 2; }
+
+        .pill-tag {
+            display: inline-flex; align-items: center; gap: 7px;
+            border: 1px solid rgba(240,180,41,0.35);
+            background: rgba(240,180,41,0.1);
+            color: var(--gold);
+            font-size: 11.5px; font-weight: 700;
+            letter-spacing: 1.8px; text-transform: uppercase;
+            padding: 5px 15px; border-radius: 100px;
+            margin-bottom: 20px;
+        }
+
+        .hero h1 {
+            font-family: 'Syne', sans-serif;
+            font-size: clamp(34px, 5.5vw, 62px);
+            font-weight: 800; color: #fff;
+            letter-spacing: -2px; line-height: 1.08;
+            margin-bottom: 16px;
+        }
+        .hero h1 em { font-style: normal; color: var(--gold); }
+
+        .hero-sub { color: rgba(255,255,255,0.5); font-size: 15.5px; max-width: 480px; margin: 0 auto 38px; line-height: 1.75; }
+
+        .search-form {
+            max-width: 540px; margin: 0 auto; display: flex;
+            background: rgba(255,255,255,0.07);
+            border: 1px solid rgba(255,255,255,0.13);
+            border-radius: 13px; overflow: hidden;
+            backdrop-filter: blur(12px);
+            transition: border-color 0.25s, background 0.25s;
+        }
+        .search-form:focus-within { border-color: var(--ocean-lite); background: rgba(255,255,255,0.1); }
+        .search-form .s-icon { display: flex; align-items: center; padding: 0 16px; color: rgba(255,255,255,0.38); font-size: 14px; }
+        .search-form input { flex: 1; background: transparent; border: none; outline: none; color: #fff; font-family: 'Inter', sans-serif; font-size: 14px; padding: 15px 0; }
+        .search-form input::placeholder { color: rgba(255,255,255,0.32); }
+        .search-form button {
+            background: var(--ocean); color: #fff; border: none;
+            padding: 13px 24px; font-family: 'Inter', sans-serif;
+            font-size: 14px; font-weight: 600; cursor: pointer;
+            transition: background 0.2s; white-space: nowrap;
+        }
+        .search-form button:hover { background: var(--ocean-lite); }
+
+        /* ════════════════════════════════
+           STATS STRIP
+        ════════════════════════════════ */
+        .stats-strip { background: var(--white); border-bottom: 1px solid var(--border); display: flex; justify-content: center; }
+        .stat-cell { padding: 18px 44px; text-align: center; border-right: 1px solid var(--border); }
+        .stat-cell:last-child { border-right: none; }
+        .stat-n { font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 800; color: var(--ocean); }
+        .stat-l { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-top: 2px; }
+
+        /* ════════════════════════════════
+           GRID SECTION
+        ════════════════════════════════ */
+        .grid-section { max-width: 1380px; margin: 0 auto; padding: 52px 5% 80px; }
+
+        .grid-head { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 24px; gap: 12px; }
+        .grid-head-left h2 { font-family: 'Syne', sans-serif; font-size: 26px; font-weight: 800; color: var(--heading); letter-spacing: -0.5px; }
+        .grid-head-left p { font-size: 13.5px; color: var(--muted); margin-top: 3px; }
+
+        .clear-link { color: var(--ocean); font-size: 13.5px; font-weight: 600; text-decoration: none; display: flex; align-items: center; gap: 5px; white-space: nowrap; }
+        .clear-link:hover { color: var(--ocean-lite); }
+
+        .filter-chips { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 32px; }
+        .f-chip {
+            padding: 8px 17px; border-radius: 100px;
+            border: 1px solid var(--border); background: var(--white); color: var(--text);
+            font-size: 13px; font-weight: 600; text-decoration: none;
+            transition: all 0.22s var(--ease);
+        }
+        .f-chip:hover { background: var(--ocean); color: #fff; border-color: var(--ocean); }
+        .f-chip-active { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+        /* ════════════════════════════════
+           CARD GRID — fixed 3 columns
+        ════════════════════════════════ */
+        .pkg-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 26px;
+        }
+
+        /* ════════════════════════════════
+           PACKAGE CARD
+        ════════════════════════════════ */
+        .pkg-card {
+            background: var(--white);
+            border-radius: 20px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            box-shadow: var(--card-shad);
+            display: flex;
+            flex-direction: column;
+            opacity: 0;
+            transform: translateY(24px);
+            transition: transform 0.38s var(--ease),
+                        box-shadow 0.38s var(--ease),
+                        border-color 0.3s,
+                        opacity 0.6s var(--ease);
+        }
+
+        .pkg-card.in-view { opacity: 1; transform: translateY(0); }
+
+        .pkg-grid .pkg-card:nth-child(1) { transition-delay: 0s; }
+        .pkg-grid .pkg-card:nth-child(2) { transition-delay: .05s; }
+        .pkg-grid .pkg-card:nth-child(3) { transition-delay: .1s; }
+        .pkg-grid .pkg-card:nth-child(4) { transition-delay: .15s; }
+        .pkg-grid .pkg-card:nth-child(5) { transition-delay: .2s; }
+        .pkg-grid .pkg-card:nth-child(6) { transition-delay: .25s; }
+        .pkg-grid .pkg-card:nth-child(7) { transition-delay: .3s; }
+        .pkg-grid .pkg-card:nth-child(8) { transition-delay: .35s; }
+        .pkg-grid .pkg-card:nth-child(9) { transition-delay: .4s; }
+
+        .pkg-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 28px 60px rgba(8,15,31,0.12);
+            border-color: rgba(21,88,192,0.22);
+        }
+
+        .card-img { position: relative; height: 220px; overflow: hidden; flex-shrink: 0; }
+
+        .card-img::before {
+            content: '';
+            position: absolute; inset: 0;
+            background: linear-gradient(90deg, var(--mist) 25%, var(--foam) 50%, var(--mist) 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+            z-index: 0;
+        }
+
+        @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+        .card-img img {
+            position: relative; z-index: 1;
+            width: 100%; height: 100%;
+            object-fit: cover; display: block;
+            transition: transform 0.5s var(--ease), opacity 0.4s;
+            opacity: 0;
+        }
+        .card-img img.loaded { opacity: 1; }
+        .pkg-card:hover .card-img img { transform: scale(1.07); }
+
+        .card-img-overlay {
+            position: absolute; inset: 0; z-index: 2;
+            background: linear-gradient(to top, rgba(8,15,31,0.72) 0%, rgba(8,15,31,0.18) 45%, transparent 100%);
+        }
+
+        .dest-badge {
+            position: absolute; top: 14px; left: 14px; z-index: 3;
+            display: flex; align-items: center; gap: 5px;
+            background: rgba(8,15,31,0.6);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255,255,255,0.14);
+            color: rgba(255,255,255,0.92);
+            font-size: 11px; font-weight: 700;
+            text-transform: uppercase; letter-spacing: 0.8px;
+            padding: 5px 11px; border-radius: 100px;
+        }
+
+        .tag-pill {
+            position: absolute; top: 50px; left: 14px; z-index: 3;
+            display: flex; align-items: center; gap: 5px;
+            font-size: 10.5px; font-weight: 800;
+            text-transform: uppercase; letter-spacing: 0.6px;
+            padding: 5px 11px; border-radius: 100px;
+            color: #1a1208;
+        }
+        .tag-bestseller { background: var(--gold); }
+        .tag-new { background: #34d399; color: #06281c; }
+        .tag-trending { background: #f472b6; color: #2b0a1c; }
+
+        .price-badge {
+            position: absolute; bottom: 15px; right: 15px; z-index: 3;
+            background: var(--gold); color: var(--ink);
+            font-family: 'Syne', sans-serif;
+            font-size: 14.5px; font-weight: 800;
+            padding: 5px 14px; border-radius: 100px;
+            letter-spacing: -0.3px;
+            box-shadow: 0 3px 12px rgba(240,180,41,0.4);
+            animation: pulse-glow 2.6s ease-in-out infinite;
+        }
+
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 3px 12px rgba(240,180,41,0.4); }
+            50%      { box-shadow: 0 3px 20px rgba(240,180,41,0.75); }
+        }
+
+        .wishlist-btn {
+            position: absolute; top: 14px; right: 14px; z-index: 3;
+            width: 34px; height: 34px; border-radius: 50%;
+            background: rgba(8,15,31,0.55);
+            backdrop-filter: blur(6px);
+            border: 1px solid rgba(255,255,255,0.18);
+            color: #fff;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 13px; cursor: pointer;
+            transition: all 0.25s var(--ease);
+        }
+        .wishlist-btn:hover { background: #ef4444; border-color: #ef4444; transform: scale(1.08); }
+        .wishlist-btn.active { background: #ef4444; border-color: #ef4444; }
+        .wishlist-btn.active i { font-weight: 900; }
+
+        .card-body { padding: 22px 22px 20px; display: flex; flex-direction: column; flex: 1; }
+
+        .card-body h3 {
+            font-family: 'Syne', sans-serif;
+            font-size: 18px; font-weight: 700;
+            color: var(--heading);
+            letter-spacing: -0.3px;
+            margin-bottom: 10px;
+            line-height: 1.3;
+        }
+
+        .card-chips {
+            display: flex; flex-wrap: wrap; gap: 10px;
+            padding-bottom: 13px;
+            border-bottom: 1px solid var(--mist);
+            margin-bottom: 13px;
+        }
+
+        .chip { display: flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 500; color: var(--muted); }
+        .chip i { color: var(--ocean); font-size: 11px; }
+
+        .card-desc {
+            font-size: 13px; color: var(--muted);
+            line-height: 1.68; flex: 1; margin-bottom: 18px;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .btn-book {
+            display: flex; align-items: center; justify-content: center; gap: 7px;
+            text-decoration: none;
+            background: var(--ink); color: #fff !important;
+            font-size: 13.5px; font-weight: 600;
+            padding: 13px; border-radius: 11px;
+            transition: background 0.25s var(--ease), box-shadow 0.25s, transform 0.2s;
+            letter-spacing: 0.15px;
+        }
+        .btn-book:hover { background: var(--ocean); box-shadow: 0 8px 26px rgba(21,88,192,0.32); transform: translateY(-1px); }
+        .btn-book .arrow {
+            width: 22px; height: 22px; background: rgba(255,255,255,0.14);
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            font-size: 10px; transition: transform 0.25s var(--ease), background 0.2s;
+        }
+        .btn-book:hover .arrow { transform: translateX(3px); background: rgba(255,255,255,0.22); }
+
+        /* ════════════════════════════════
+           EMPTY STATE
+        ════════════════════════════════ */
+        .empty { grid-column: 1 / -1; text-align: center; padding: 80px 20px; background: var(--white); border-radius: 20px; border: 1.5px dashed var(--border); }
+        .empty-icon { width: 70px; height: 70px; background: var(--mist); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 26px; color: var(--ocean); margin: 0 auto 18px; }
+        .empty h3 { font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 700; color: var(--heading); margin-bottom: 7px; }
+        .empty p { font-size: 14px; color: var(--muted); }
+        .empty a { display: inline-block; margin-top: 18px; color: var(--ocean); font-weight: 600; font-size: 14px; text-decoration: none; }
+
+        /* ════════════════════════════════
+           WHY TRAVEL WITH US
+        ════════════════════════════════ */
+        .why-section { background: var(--white); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 56px 5%; }
+        .why-inner { max-width: 1380px; margin: 0 auto; }
+        .section-eyebrow { font-size: 11px; font-weight: 700; letter-spacing: 1.6px; text-transform: uppercase; color: var(--ocean); margin-bottom: 6px; }
+        .why-title { font-family: 'Syne', sans-serif; font-size: 24px; font-weight: 800; color: var(--heading); letter-spacing: -0.5px; margin-bottom: 30px; }
+        .why-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+        .why-card { border: 1px solid var(--border); border-radius: 16px; padding: 26px 22px; background: var(--foam); transition: transform 0.3s var(--ease), box-shadow 0.3s, border-color 0.3s; }
+        .why-card:hover { transform: translateY(-4px); box-shadow: var(--card-shad); border-color: rgba(21,88,192,0.22); }
+        .why-icon { width: 46px; height: 46px; border-radius: 12px; background: rgba(21,88,192,0.1); color: var(--ocean); display: flex; align-items: center; justify-content: center; font-size: 19px; margin-bottom: 15px; }
+        .why-card h4 { font-family: 'Syne', sans-serif; font-size: 15.5px; font-weight: 700; color: var(--heading); margin-bottom: 8px; }
+        .why-card p { font-size: 13px; color: var(--muted); line-height: 1.65; }
+
+        /* ════════════════════════════════
+           FOOTER
+        ════════════════════════════════ */
+        footer { background: var(--ink); border-top: 1px solid rgba(255,255,255,0.05); }
+        .footer-top { display: grid; grid-template-columns: 1.6fr 1fr 1fr 1fr; gap: 36px; padding: 48px 5% 36px; max-width: 1380px; margin: 0 auto; }
+        .footer-brand h3 { font-family: 'Syne', sans-serif; color: #fff; font-size: 18px; font-weight: 800; letter-spacing: -0.3px; margin-bottom: 12px; }
+        .footer-brand h3 em { color: var(--gold); font-style: normal; }
+        .footer-brand p { font-size: 13px; color: rgba(255,255,255,0.38); line-height: 1.7; max-width: 260px; margin-bottom: 18px; }
+        .social-links { display: flex; gap: 10px; }
+        .social-btn {
+            width: 34px; height: 34px; border-radius: 9px;
+            background: rgba(255,255,255,0.07);
+            border: 1px solid rgba(255,255,255,0.1);
+            display: flex; align-items: center; justify-content: center;
+            color: rgba(255,255,255,0.55); font-size: 13px;
+            text-decoration: none; transition: all 0.22s;
+        }
+        .social-btn:hover { background: var(--ocean); border-color: var(--ocean); color: #fff; }
+        .footer-col h4 { font-family: 'Syne', sans-serif; color: rgba(255,255,255,0.7); font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.2px; margin-bottom: 15px; }
+        .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 9px; }
+        .footer-col ul li a { color: rgba(255,255,255,0.38); text-decoration: none; font-size: 13.5px; transition: color 0.2s; }
+        .footer-col ul li a:hover { color: rgba(255,255,255,0.8); }
+        .footer-bottom { border-top: 1px solid rgba(255,255,255,0.06); padding: 18px 5%; max-width: 1380px; margin: 0 auto; text-align: center; font-size: 12.5px; color: rgba(255,255,255,0.3); }
+
+        /* ════════════════════════════════
+           RESPONSIVE
+        ════════════════════════════════ */
+        @media (max-width: 1100px) {
+            .pkg-grid { grid-template-columns: repeat(2, 1fr); }
+            .why-grid { grid-template-columns: repeat(2, 1fr); }
+            .footer-top { grid-template-columns: 1fr 1fr; }
+        }
+
+        @media (max-width: 900px) {
+            .nav-links { gap: 2px; }
+            .nav-links a { padding: 6px 9px; font-size: 12px; }
+        }
+
+        @media (max-width: 700px) {
+            .stats-strip { flex-wrap: wrap; }
+            .stat-cell { border-right: none; border-bottom: 1px solid var(--border); }
+            .grid-head { flex-direction: column; align-items: flex-start; }
+            .pkg-grid { grid-template-columns: 1fr; }
+            .why-grid { grid-template-columns: 1fr; }
+            .footer-top { grid-template-columns: 1fr; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .orb { animation: none; }
+            .card-img::before { animation: none; }
+            .price-badge { animation: none; }
+            .pkg-card { opacity: 1; transform: none; transition: none; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ── NAVBAR ───────────────────────────────────── -->
+<nav class="navbar" id="navbar">
+    <a href="/" class="brand">
+        <img src="{% static 'images/logo.png' %}" alt="Logo" class="brand-logo"
+             onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+        <div class="brand-icon"><i class="fa-solid fa-earth-asia"></i></div>
+        <span class="brand-name">Global <em>Smart</em> Tourism</span>
+    </a>
+
+    <ul class="nav-links">
+        <li><a href="/dashboard/">Dashboard</a></li>
+        <li><a href="/packages/" class="active">Packages</a></li>
+        <li><a href="/hotels/">Hotels</a></li>
+        <li><a href="/contact/">Contact</a></li>
+        <li><a href="/logout/" class="logout">Logout</a></li>
+        <li>
+            <button id="theme-toggle" class="theme-toggle-btn" type="button" aria-label="Toggle dark mode">
+                <i id="theme-icon" class="fa-solid fa-moon"></i>
+            </button>
+        </li>
+    </ul>
+</nav>
+
+<!-- ── HERO ─────────────────────────────────────── -->
+<section class="hero">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+
+    <div class="hero-inner">
+        <div class="pill-tag">
+            <i class="fa-solid fa-compass"></i>
+            Handpicked Destinations
+        </div>
+
+        <h1>Find Your <em>Perfect</em><br>Getaway</h1>
+
+        <p class="hero-sub">
+            Curated travel plans for every explorer —<br>
+            beaches, mountains, heritage, and beyond.
+        </p>
+
+        <form method="GET" action="/packages/" class="search-form">
+            <div class="s-icon"><i class="fa-solid fa-magnifying-glass"></i></div>
+            <input
+                type="text"
+                name="search"
+                placeholder="Search destination or package name…"
+                value="{{ search|default:'' }}">
+            <button type="submit">Search</button>
+        </form>
+    </div>
+</section>
+
+<!-- ── STATS STRIP ──────────────────────────────── -->
+<div class="stats-strip">
+    <div class="stat-cell"><div class="stat-n">120+</div><div class="stat-l">Destinations</div></div>
+    <div class="stat-cell"><div class="stat-n">4.9 ★</div><div class="stat-l">Avg Rating</div></div>
+    <div class="stat-cell"><div class="stat-n">50K+</div><div class="stat-l">Travellers</div></div>
+    <div class="stat-cell"><div class="stat-n">24/7</div><div class="stat-l">Support</div></div>
+</div>
+
+<!-- ── PACKAGES GRID ─────────────────────────────── -->
+<div class="grid-section">
+    <div class="grid-head">
+        <div class="grid-head-left">
+            <h2>Available Packages</h2>
+            <p>{% if search %}Results for "{{ search }}"{% else %}All curated travel plans{% endif %}</p>
+        </div>
+        {% if search %}
+            <a href="/packages/" class="clear-link">
+                <i class="fa-solid fa-xmark"></i> Clear filter
+            </a>
+        {% endif %}
+    </div>
+
+    <div class="filter-chips">
+        <a href="/packages/" class="f-chip {% if not search %}f-chip-active{% endif %}">All</a>
+        <a href="/packages/?search=Beach" class="f-chip">Beach</a>
+        <a href="/packages/?search=Heritage" class="f-chip">Heritage</a>
+        <a href="/packages/?search=Mountain" class="f-chip">Mountains</a>
+        <a href="/packages/?search=Luxury" class="f-chip">Luxury</a>
+        <a href="/packages/?search=Adventure" class="f-chip">Adventure</a>
+        <a href="/packages/?search=Island" class="f-chip">Islands</a>
+        <a href="/packages/?search=City" class="f-chip">City Breaks</a>
+    </div>
+
+    <div class="pkg-grid" id="pkgGrid">
+
+        {% for package in packages %}
+        <div class="pkg-card">
+
+            <div class="card-img">
+                <img
+                    src="{% static 'images/' %}{{ package.destination|lower }}.jpg"
+                    alt="{{ package.destination }}"
+                    loading="lazy"
+                    onload="this.classList.add('loaded')"
+                    onerror="
+                        this.onerror=null;
+                        var kw = encodeURIComponent('{{ package.destination }} travel landscape');
+                        this.src = 'https://source.unsplash.com/600x400/?' + kw;
+                        this.onload = function(){ this.classList.add('loaded'); };
+                    ">
+
+                <div class="card-img-overlay"></div>
+
+                <div class="dest-badge">
+                    <i class="fa-solid fa-location-dot"></i>
+                    {{ package.destination }}
+                </div>
+
+                <button class="wishlist-btn" type="button" onclick="toggleWishlist(this)" aria-label="Save to wishlist">
+                    <i class="fa-regular fa-heart"></i>
+                </button>
+
+                <div class="price-badge">₹{{ package.price }}</div>
+            </div>
+
+            <div class="card-body">
+                <h3>{{ package.package_name }}</h3>
+
+                <div class="card-chips">
+                    <span class="chip">
+                        <i class="fa-solid fa-location-dot"></i>
+                        {{ package.destination }}
+                    </span>
+                    {% if package.duration %}
+                    <span class="chip">
+                        <i class="fa-solid fa-clock"></i>
+                        {{ package.duration }}
+                    </span>
+                    {% endif %}
+                    <span class="chip">
+                        <i class="fa-solid fa-star" style="color:#f0b429;"></i>
+                        4.8 Rated
+                    </span>
+                </div>
+
+                <p class="card-desc">
+                    {{ package.description|default:"Carefully curated sightseeing, premium accommodations, guided transfers, and local experiences — all seamlessly included." }}
+                </p>
+
+                <a href="/book-package/{{ package.id }}/" class="btn-book">
+                    <i class="fa-solid fa-bolt"></i>
+                    Book Now
+                    <span class="arrow"><i class="fa-solid fa-arrow-right"></i></span>
+                </a>
+            </div>
+        </div>
+        {% empty %}
+        <div class="empty">
+            <div class="empty-icon"><i class="fa-solid fa-map"></i></div>
+            <h3>No packages found</h3>
+            <p>We couldn't find anything matching your search. Try a different keyword.</p>
+            <a href="/packages/"><i class="fa-solid fa-rotate-left"></i> Show all packages</a>
+        </div>
+        {% endfor %}
+
+        <!-- ── STATIC DEMO PACKAGE CARDS (India + 9 new) ── -->
+
+        <!-- ── INDIA ── -->
+        <div class="pkg-card">
+            <div class="card-img">
+                <img src="{% static 'images/india.jpg' %}" alt="India" loading="lazy"
+                    onload="this.classList.add('loaded')"
+                    onerror="this.onerror=null; this.src='https://source.unsplash.com/600x400/?india+travel+landscape'; this.onload=function(){ this.classList.add('loaded'); };">
+                <div class="card-img-overlay"></div>
+                <div class="dest-badge"><i class="fa-solid fa-location-dot"></i> India</div>
+                <button class="wishlist-btn" type="button" onclick="toggleWishlist(this)" aria-label="Save to wishlist"><i class="fa-regular fa-heart"></i></button>
+                <div class="price-badge">₹35,000</div>
+            </div>
+            <div class="card-body">
+                <h3>India Heritage Tour Package</h3>
+                <div class="card-chips">
+                    <span class="chip"><i class="fa-solid fa-location-dot"></i> India</span>
+                    <span class="chip"><i class="fa-solid fa-clock"></i> 7 Days 6 Nights</span>
+                    <span class="chip"><i class="fa-solid fa-star" style="color:#f0b429;"></i> 4.8 Rated</span>
+                </div>
+                <p class="card-desc">Explore the magnificent heritage of India — from the iconic Taj Mahal and Rajasthan forts to Kerala backwaters and Varanasi ghats. A journey through culture, colour, and timeless history.</p>
+                <a href="/book-package/" class="btn-book"><i class="fa-solid fa-bolt"></i> Book Now <span class="arrow"><i class="fa-solid fa-arrow-right"></i></span></a>
+            </div>
+        </div>
+
+        <!-- ── LAKSHADWEEP ── -->
+        <div class="pkg-card">
+            <div class="card-img">
+                <img src="{% static 'images/lakshadweep.jpg' %}" alt="Lakshadweep" loading="lazy"
+                    onload="this.classList.add('loaded')"
+                    onerror="this.onerror=null; this.src='https://source.unsplash.com/600x400/?lakshadweep+lagoon+island'; this.onload=function(){ this.classList.add('loaded'); };">
+                <div class="card-img-overlay"></div>
+                <div class="dest-badge"><i class="fa-solid fa-location-dot"></i> Lakshadweep</div>
+                <div class="tag-pill tag-trending"><i class="fa-solid fa-fire"></i> Trending</div>
+                <button class="wishlist-btn" type="button" onclick="toggleWishlist(this)" aria-label="Save to wishlist"><i class="fa-regular fa-heart"></i></button>
+                <div class="price-badge">₹48,000</div>
+            </div>
+            <div class="card-body">
+                <h3>Lakshadweep Lagoon Escape</h3>
+                <div class="card-chips">
+                    <span class="chip"><i class="fa-solid fa-location-dot"></i> Lakshadweep</span>
+                    <span class="chip"><i class="fa-solid fa-clock"></i> 5 Days 4 Nights</span>
+                    <span class="chip"><i class="fa-solid fa-star" style="color:#f0b429;"></i> 4.8 Rated</span>
+                </div>
+                <p class="card-desc">Drift over glass-clear lagoons, snorkel coral reefs untouched by crowds, and stay in island huts on Kavaratti and Agatti — India's best-kept tropical secret.</p>
+                <a href="/book-package/22/" class="btn-book"><i class="fa-solid fa-bolt"></i> Book Now <span class="arrow"><i class="fa-solid fa-arrow-right"></i></span></a>
+            </div>
+        </div>
+
+        <!-- ── MAURITIUS ── -->
+        <div class="pkg-card">
+            <div class="card-img">
+                <img src="{% static 'images/mauritius.jpg' %}" alt="Mauritius" loading="lazy"
+                    onload="this.classList.add('loaded')"
+                    onerror="this.onerror=null; this.src='https://source.unsplash.com/600x400/?mauritius+beach+travel'; this.onload=function(){ this.classList.add('loaded'); };">
+                <div class="card-img-overlay"></div>
+                <div class="dest-badge"><i class="fa-solid fa-location-dot"></i> Mauritius</div>
+                <div class="tag-pill tag-bestseller"><i class="fa-solid fa-crown"></i> Bestseller</div>
+                <button class="wishlist-btn" type="button" onclick="toggleWishlist(this)" aria-label="Save to wishlist"><i class="fa-regular fa-heart"></i></button>
+                <div class="price-badge">₹1,32,000</div>
+            </div>
+            <div class="card-body">
+                <h3>Mauritius Tropical Paradise</h3>
+                <div class="card-chips">
+                    <span class="chip"><i class="fa-solid fa-location-dot"></i> Mauritius</span>
+                    <span class="chip"><i class="fa-solid fa-clock"></i> 6 Days 5 Nights</span>
+                    <span class="chip"><i class="fa-solid fa-star" style="color:#f0b429;"></i> 4.9 Rated</span>
+                </div>
+                <p class="card-desc">Catamaran sail past Le Morne, hike the rainforests of Black River Gorges, and unwind on powder-white beaches framed by turquoise lagoons.</p>
+                <a href="/book-package/mauritius/" class="btn-book"><i class="fa-solid fa-bolt"></i> Book Now <span class="arrow"><i class="fa-solid fa-arrow-right"></i></span></a>
+            </div>
+        </div>
+
+        <!-- ── TAMIL NADU ── -->
+        <div class="pkg-card">
+            <div class="card-img">
+                <img src="{% static 'images/tamilnadu.jpg' %}" alt="Tamil Nadu" loading="lazy"
+                    onload="this.classList.add('loaded')"
+                    onerror="this.onerror=null; this.src='https://source.unsplash.com/600x400/?tamil+nadu+temple+travel'; this.onload=function(){ this.classList.add('loaded'); };">
+                <div class="card-img-overlay"></div>
+                <div class="dest-badge"><i class="fa-solid fa-location-dot"></i> Tamil Nadu</div>
+                <button class="wishlist-btn" type="button" onclick="toggleWishlist(this)" aria-label="Save to wishlist"><i class="fa-regular fa-heart"></i></button>
+                <div class="price-badge">₹38,000</div>
+            </div>
+            <div class="card-body">
+                <h3>Tamil Nadu Temple &amp; Hills Trail</h3>
+                <div class="card-chips">
+                    <span class="chip"><i class="fa-solid fa-location-dot"></i> Tamil Nadu</span>
+                    <span class="chip"><i class="fa-solid fa-clock"></i> 6 Days 5 Nights</span>
+                    <span class="chip"><i class="fa-solid fa-star" style="color:#f0b429;"></i> 4.7 Rated</span>
+                </div>
+                <p class="card-desc">Marvel at Madurai's towering Meenakshi temple, the seaside carvings of Mahabalipuram, and finish among the misty tea estates of Ooty.</p>
+                <a href="/book-package/tamilnadu/" class="btn-book"><i class="fa-solid fa-bolt"></i> Book Now <span class="arrow"><i class="fa-solid fa-arrow-right"></i></span></a>
+            </div>
+        </div>
+
+        <!-- ── RUSSIA ── -->
+        <div class="pkg-card">
+            <div class="card-img">
+                <img src="{% static 'images/russia.jpg' %}" alt="Russia" loading="lazy"
+                    onload="this.classList.add('loaded')"
+                    onerror="this.onerror=null; this.src='https://source.unsplash.com/600x400/?moscow+saint+petersburg+travel'; this.onload=function(){ this.classList.add('loaded'); };">
+                <div class="card-img-overlay"></div>
+                <div class="dest-badge"><i class="fa-solid fa-location-dot"></i> Russia</div>
+                <button class="wishlist-btn" type="button" onclick="toggleWishlist(this)" aria-label="Save to wishlist"><i class="fa-regular fa-heart"></i></button>
+                <div class="price-badge">₹1,68,000</div>
+            </div>
+            <div class="card-body">
+                <h3>Moscow &amp; St. Petersburg Imperial Trail</h3>
+                <div class="card-chips">
+                    <span class="chip"><i class="fa-solid fa-location-dot"></i> Russia</span>
+                    <span class="chip"><i class="fa-solid fa-clock"></i> 8 Days 7 Nights</span>
+                    <span class="chip"><i class="fa-solid fa-star" style="color:#f0b429;"></i> 4.7 Rated</span>
+                </div>
+                <p class="card-desc">Stand before the onion domes of Red Square, then glide through the gilded halls of the Hermitage in St. Petersburg — two cities of czars and centuries of art.</p>
+                <a href="/book-package/russia/" class="btn-book"><i class="fa-solid fa-bolt"></i> Book Now <span class="arrow"><i class="fa-solid fa-arrow-right"></i></span></a>
+            </div>
+        </div>
+
+        <!-- ── SAUDI ARABIA ── -->
+        <div class="pkg-card">
+            <div class="card-img">
+                <img src="{% static 'images/saudi.jpg' %}" alt="Saudi Arabia" loading="lazy"
+                    onload="this.classList.add('loaded')"
+                    onerror="this.onerror=null; this.src='https://source.unsplash.com/600x400/?saudi+arabia+alula+travel'; this.onload=function(){ this.classList.add('loaded'); };">
+                <div class="card-img-overlay"></div>
+                <div class="dest-badge"><i class="fa-solid fa-location-dot"></i> Saudi Arabia</div>
+                <div class="tag-pill tag-new"><i class="fa-solid fa-sparkles"></i> New</div>
+                <button class="wishlist-btn" type="button" onclick="toggleWishlist(this)" aria-label="Save to wishlist"><i class="fa-regular fa-heart"></i></button>
+                <div class="price-badge">₹98,000</div>
+            </div>
+            <div class="card-body">
+                <h3>AlUla &amp; Riyadh Desert Discovery</h3>
+                <div class="card-chips">
+                    <span class="chip"><i class="fa-solid fa-location-dot"></i> Saudi Arabia</span>
+                    <span class="chip"><i class="fa-solid fa-clock"></i> 6 Days 5 Nights</span>
+                    <span class="chip"><i class="fa-solid fa-star" style="color:#f0b429;"></i> 4.8 Rated</span>
+                </div>
+                <p class="card-desc">Wander the rock-cut tombs of AlUla, watch Riyadh's skyline glow at dusk, and camp beneath desert stars on this newly opened frontier of travel.</p>
+                <a href="/book-package/saudi/" class="btn-book"><i class="fa-solid fa-bolt"></i> Book Now <span class="arrow"><i class="fa-solid fa-arrow-right"></i></span></a>
+            </div>
+        </div>
+
+        <!-- ── SCOTLAND ── -->
+        <div class="pkg-card">
+            <div class="card-img">
+                <img src="{% static 'images/scotland.jpg' %}" alt="Scotland" loading="lazy"
+                    onload="this.classList.add('loaded')"
+                    onerror="this.onerror=null; this.src='https://source.unsplash.com/600x400/?scotland+highlands+edinburgh'; this.onload=function(){ this.classList.add('loaded'); };">
+                <div class="card-img-overlay"></div>
+                <div class="dest-badge"><i class="fa-solid fa-location-dot"></i> Scotland</div>
+                <div class="tag-pill tag-bestseller"><i class="fa-solid fa-crown"></i> Bestseller</div>
+                <button class="wishlist-btn" type="button" onclick="toggleWishlist(this)" aria-label="Save to wishlist"><i class="fa-regular fa-heart"></i></button>
+                <div class="price-badge">₹1,42,000</div>
+            </div>
+            <div class="card-body">
+                <h3>Scottish Highlands &amp; Edinburgh Castle Trail</h3>
+                <div class="card-chips">
+                    <span class="chip"><i class="fa-solid fa-location-dot"></i> Scotland</span>
+                    <span class="chip"><i class="fa-solid fa-clock"></i> 7 Days 6 Nights</span>
+                    <span class="chip"><i class="fa-solid fa-star" style="color:#f0b429;"></i> 4.9 Rated</span>
+                </div>
+                <p class="card-desc">Drive misty single-track roads past Loch Ness, tour centuries-old castles, and sample single-malt whisky in the Highlands' oldest distilleries.</p>
+                <a href="/book-package/scotland/" class="btn-book"><i class="fa-solid fa-bolt"></i> Book Now <span class="arrow"><i class="fa-solid fa-arrow-right"></i></span></a>
+            </div>
+        </div>
+
+        <!-- ── PORTUGAL ── -->
+        <div class="pkg-card">
+            <div class="card-img">
+                <img src="{% static 'images/portugal.jpg' %}" alt="Portugal" loading="lazy"
+                    onload="this.classList.add('loaded')"
+                    onerror="this.onerror=null; this.src='https://source.unsplash.com/600x400/?portugal+lisbon+porto+travel'; this.onload=function(){ this.classList.add('loaded'); };">
+                <div class="card-img-overlay"></div>
+                <div class="dest-badge"><i class="fa-solid fa-location-dot"></i> Portugal</div>
+                <button class="wishlist-btn" type="button" onclick="toggleWishlist(this)" aria-label="Save to wishlist"><i class="fa-regular fa-heart"></i></button>
+                <div class="price-badge">₹1,08,000</div>
+            </div>
+            <div class="card-body">
+                <h3>Lisbon &amp; Porto Coastal Charm</h3>
+                <div class="card-chips">
+                    <span class="chip"><i class="fa-solid fa-location-dot"></i> Portugal</span>
+                    <span class="chip"><i class="fa-solid fa-clock"></i> 7 Days 6 Nights</span>
+                    <span class="chip"><i class="fa-solid fa-star" style="color:#f0b429;"></i> 4.8 Rated</span>
+                </div>
+                <p class="card-desc">Rattle through Lisbon's hills on a vintage tram, taste port wine straight from the barrel in Porto, and finish along the sun-soaked Algarve coastline.</p>
+                <a href="/book-package/portugal/" class="btn-book"><i class="fa-solid fa-bolt"></i> Book Now <span class="arrow"><i class="fa-solid fa-arrow-right"></i></span></a>
+            </div>
+        </div>
+
+        <!-- ── ARGENTINA ── -->
+        <div class="pkg-card">
+            <div class="card-img">
+                <img src="{% static 'images/argentina.jpg' %}" alt="Argentina" loading="lazy"
+                    onload="this.classList.add('loaded')"
+                    onerror="this.onerror=null; this.src='https://source.unsplash.com/600x400/?argentina+patagonia+buenos+aires'; this.onload=function(){ this.classList.add('loaded'); };">
+                <div class="card-img-overlay"></div>
+                <div class="dest-badge"><i class="fa-solid fa-location-dot"></i> Argentina</div>
+                <div class="tag-pill tag-new"><i class="fa-solid fa-sparkles"></i> New</div>
+                <button class="wishlist-btn" type="button" onclick="toggleWishlist(this)" aria-label="Save to wishlist"><i class="fa-regular fa-heart"></i></button>
+                <div class="price-badge">₹1,88,000</div>
+            </div>
+            <div class="card-body">
+                <h3>Buenos Aires &amp; Patagonia Expedition</h3>
+                <div class="card-chips">
+                    <span class="chip"><i class="fa-solid fa-location-dot"></i> Argentina</span>
+                    <span class="chip"><i class="fa-solid fa-clock"></i> 9 Days 8 Nights</span>
+                    <span class="chip"><i class="fa-solid fa-star" style="color:#f0b429;"></i> 4.9 Rated</span>
+                </div>
+                <p class="card-desc">Dance tango in Buenos Aires' cobbled barrios, then fly south to walk beside calving glaciers and granite peaks in the wilds of Patagonia.</p>
+                <a href="/book-package/argentina/" class="btn-book"><i class="fa-solid fa-bolt"></i> Book Now <span class="arrow"><i class="fa-solid fa-arrow-right"></i></span></a>
+            </div>
+        </div>
+
+        <!-- ── KOREA ── -->
+        <div class="pkg-card">
+            <div class="card-img">
+                <img src="{% static 'images/korea.jpg' %}" alt="Korea" loading="lazy"
+                    onload="this.classList.add('loaded')"
+                    onerror="this.onerror=null; this.src='https://source.unsplash.com/600x400/?seoul+busan+korea+travel'; this.onload=function(){ this.classList.add('loaded'); };">
+                <div class="card-img-overlay"></div>
+                <div class="dest-badge"><i class="fa-solid fa-location-dot"></i> Korea</div>
+                <div class="tag-pill tag-new"><i class="fa-solid fa-sparkles"></i> New</div>
+                <button class="wishlist-btn" type="button" onclick="toggleWishlist(this)" aria-label="Save to wishlist"><i class="fa-regular fa-heart"></i></button>
+                <div class="price-badge">₹95,000</div>
+            </div>
+            <div class="card-body">
+                <h3>Seoul &amp; Busan K-Culture Trail</h3>
+                <div class="card-chips">
+                    <span class="chip"><i class="fa-solid fa-location-dot"></i> Korea</span>
+                    <span class="chip"><i class="fa-solid fa-clock"></i> 6 Days 5 Nights</span>
+                    <span class="chip"><i class="fa-solid fa-star" style="color:#f0b429;"></i> 4.8 Rated</span>
+                </div>
+                <p class="card-desc">Wander Seoul's royal palaces by day and neon districts by night, then ride the coast to Busan for beach cafes and the world's largest department store.</p>
+                <a href="/book-package/korea/" class="btn-book"><i class="fa-solid fa-bolt"></i> Book Now <span class="arrow"><i class="fa-solid fa-arrow-right"></i></span></a>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- ── WHY TRAVEL WITH US ───────────────────────── -->
+<section class="why-section">
+    <div class="why-inner">
+        <p class="section-eyebrow">Why Travel With Us</p>
+        <h2 class="why-title">Booking Made Simple, Travel Made Memorable</h2>
+        <div class="why-grid">
+            <div class="why-card">
+                <div class="why-icon"><i class="fa-solid fa-tag"></i></div>
+                <h4>Best Price Guarantee</h4>
+                <p>Transparent, all-inclusive pricing with no hidden fees on any package.</p>
+            </div>
+            <div class="why-card">
+                <div class="why-icon"><i class="fa-solid fa-headset"></i></div>
+                <h4>24/7 Travel Support</h4>
+                <p>Real humans on call around the clock, wherever your trip takes you.</p>
+            </div>
+            <div class="why-card">
+                <div class="why-icon"><i class="fa-solid fa-shield-halved"></i></div>
+                <h4>Verified Stays</h4>
+                <p>Every hotel and homestay is personally vetted before it makes the list.</p>
+            </div>
+            <div class="why-card">
+                <div class="why-icon"><i class="fa-solid fa-calendar-check"></i></div>
+                <h4>Flexible Rescheduling</h4>
+                <p>Plans change — reschedule most bookings free of charge, up to 48 hours out.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ── FOOTER ────────────────────────────────────── -->
+<footer>
+    <div class="footer-top">
+        <div class="footer-brand">
+            <h3>Global <em>Smart</em> Tourism</h3>
+            <p>Curated travel experiences across the globe, trusted by thousands of happy travellers since 2020.</p>
+            <div class="social-links">
+                <a href="#" class="social-btn"><i class="fa-brands fa-facebook-f"></i></a>
+                <a href="#" class="social-btn"><i class="fa-brands fa-instagram"></i></a>
+                <a href="#" class="social-btn"><i class="fa-brands fa-x-twitter"></i></a>
+                <a href="#" class="social-btn"><i class="fa-brands fa-linkedin-in"></i></a>
+            </div>
+        </div>
+
+        <div class="footer-col">
+            <h4>Explore</h4>
+            <ul>
+                <li><a href="/dashboard/">Dashboard</a></li>
+                <li><a href="/hotels/">Partner Hotels</a></li>
+                <li><a href="/payments/">Payments</a></li>
+            </ul>
+        </div>
+
+        <div class="footer-col">
+            <h4>Company</h4>
+            <ul>
+                <li><a href="/about/">About Us</a></li>
+                <li><a href="/services/">Services</a></li>
+                <li><a href="/contact/">Contact</a></li>
+            </ul>
+        </div>
+
+        <div class="footer-col">
+            <h4>Support</h4>
+            <ul>
+                <li><a href="#">Help Centre</a></li>
+                <li><a href="#">Privacy Policy</a></li>
+                <li><a href="#">Terms of Use</a></li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="footer-bottom">
+        &copy; 2026 <strong style="color:var(--gold); font-weight:600;">Global Smart Tourism</strong> — All rights reserved.
+    </div>
+</footer>
+
+<script>
+    // ── Theme toggle ──
+    (function () {
+        var btn = document.getElementById('theme-toggle');
+        var icon = document.getElementById('theme-icon');
+
+        function syncIcon() {
+            var theme = document.documentElement.getAttribute('data-theme');
+            icon.className = theme === 'dark' ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+        }
+        syncIcon();
+
+        btn.addEventListener('click', function () {
+            var current = document.documentElement.getAttribute('data-theme');
+            var next = current === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', next);
+            localStorage.setItem('theme', next);
+            syncIcon();
+        });
+    })();
+
+    // ── Wishlist heart toggle ──
+    function toggleWishlist(btn) {
+        btn.classList.toggle('active');
+        var icon = btn.querySelector('i');
+        icon.className = btn.classList.contains('active') ? 'fa-solid fa-heart' : 'fa-regular fa-heart';
+    }
+
+    // ── Scroll-reveal for package cards ──
+    (function () {
+        var cards = document.querySelectorAll('.pkg-card');
+        if (!('IntersectionObserver' in window)) {
+            cards.forEach(function (c) { c.classList.add('in-view'); });
+            return;
+        }
+        var observer = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('in-view');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.12 });
+        cards.forEach(function (c) { observer.observe(c); });
+    })();
+</script>
+
+</body>
+</html>

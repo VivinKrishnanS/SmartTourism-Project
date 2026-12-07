@@ -1,0 +1,1075 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign In — Global Smart Tourism</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <script src="{% static 'js/main.js' %}"></script>
+    <style>
+        /* ════════════════════════════════
+           RESET & BASE
+        ════════════════════════════════ */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* ════════════════════════════════
+           CSS VARIABLES — LIGHT / DARK
+        ════════════════════════════════ */
+        :root {
+            --card-bg:       rgba(255,255,255,0.97);
+            --card-border:   rgba(255,255,255,0.6);
+            --text-main:     #111827;
+            --text-sub:      #6b7280;
+            --text-label:    #374151;
+            --input-bg:      #f3f4f6;
+            --input-border:  #e5e7eb;
+            --input-focus-bg:#ffffff;
+            --input-text:    #111827;
+            --placeholder:   #9ca3af;
+            --divider:       #e5e7eb;
+            --divider-text:  #9ca3af;
+            --soc-bg:        #f3f4f6;
+            --soc-border:    #e5e7eb;
+            --soc-text:      #374151;
+            --soc-hover-bg:  #ffffff;
+            --su-text:       #6b7280;
+            --trust-text:    #9ca3af;
+            --trust-border:  #f3f4f6;
+            --rem-text:      #374151;
+            --accent:        #1a56db;
+            --accent2:       #4f46e5;
+            --accent3:       #06b6d4;
+            --shadow-card:   0 0 0 1px rgba(59,130,246,0.12),
+                             0 32px 64px rgba(0,0,0,0.36),
+                             0 0 60px rgba(59,130,246,0.08);
+        }
+
+        body.dark-mode {
+            --card-bg:       rgba(13,19,38,0.96);
+            --card-border:   rgba(59,130,246,0.2);
+            --text-main:     #f1f5f9;
+            --text-sub:      #94a3b8;
+            --text-label:    #94a3b8;
+            --input-bg:      #1a2540;
+            --input-border:  #2d3a55;
+            --input-focus-bg:#1e2e50;
+            --input-text:    #e2e8f0;
+            --placeholder:   #475569;
+            --divider:       #1e2740;
+            --divider-text:  #475569;
+            --soc-bg:        #1a2540;
+            --soc-border:    #2d3a55;
+            --soc-text:      #94a3b8;
+            --soc-hover-bg:  #1e2e50;
+            --su-text:       #64748b;
+            --trust-text:    #475569;
+            --trust-border:  #1e2740;
+            --rem-text:      #94a3b8;
+            --shadow-card:   0 0 0 1px rgba(99,102,241,0.2),
+                             0 32px 64px rgba(0,0,0,0.7),
+                             0 0 80px rgba(59,130,246,0.14);
+        }
+
+        /* ════════════════════════════════
+           BODY & BACKGROUND
+        ════════════════════════════════ */
+        body {
+            font-family: Arial, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+            transition: background 0.4s;
+        }
+
+        /* Deep dark gradient replacing the blurry image */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            background:
+                radial-gradient(ellipse 80% 60% at 20% 20%, rgba(26,86,219,0.22) 0%, transparent 60%),
+                radial-gradient(ellipse 70% 50% at 80% 80%, rgba(99,102,241,0.18) 0%, transparent 60%),
+                radial-gradient(ellipse 60% 70% at 60% 10%, rgba(6,182,212,0.12) 0%, transparent 55%),
+                linear-gradient(135deg, #060d1f 0%, #0c1635 40%, #080f25 70%, #050a18 100%);
+        }
+
+        /* Mesh grid overlay */
+        body::after {
+            content: '';
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            background-image:
+                linear-gradient(rgba(59,130,246,0.06) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(59,130,246,0.06) 1px, transparent 1px);
+            background-size: 44px 44px;
+            pointer-events: none;
+        }
+
+        /* ════════════════════════════════
+           FLOATING ORBS
+        ════════════════════════════════ */
+        .orb {
+            position: fixed;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 1;
+            filter: blur(72px);
+            animation: orbPulse 7s ease-in-out infinite alternate;
+        }
+        .orb-1 { width: 380px; height: 380px; top: -100px; left: -100px; background: rgba(26,86,219,0.28); animation-delay: 0s; }
+        .orb-2 { width: 300px; height: 300px; bottom: -80px; right: -80px; background: rgba(99,102,241,0.22); animation-delay: 2.5s; }
+        .orb-3 { width: 220px; height: 220px; top: 40%; left: 60%; background: rgba(6,182,212,0.16); animation-delay: 5s; }
+        .orb-4 { width: 160px; height: 160px; bottom: 20%; left: 10%; background: rgba(139,92,246,0.14); animation-delay: 3s; }
+
+        @keyframes orbPulse {
+            from { opacity: 0.7; transform: scale(1); }
+            to   { opacity: 1;   transform: scale(1.15); }
+        }
+
+        /* ════════════════════════════════
+           FLOATING PARTICLES
+        ════════════════════════════════ */
+        .particles {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 1;
+            overflow: hidden;
+        }
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            animation: floatUp linear infinite;
+        }
+        @keyframes floatUp {
+            0%   { transform: translateY(110vh) rotate(0deg);   opacity: 0; }
+            10%  { opacity: 0.15; }
+            90%  { opacity: 0.1; }
+            100% { transform: translateY(-80px) rotate(360deg); opacity: 0; }
+        }
+
+        /* ════════════════════════════════
+           WRAPPER & CARD
+        ════════════════════════════════ */
+        .login-wrapper {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            max-width: 460px;
+        }
+
+        .login-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 22px;
+            padding: 42px 38px 34px;
+            box-shadow: var(--shadow-card);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            position: relative;
+            overflow: hidden;
+            animation: slideUp 0.65s cubic-bezier(0.34,1.4,0.64,1) both;
+            transition: background 0.4s, border-color 0.4s, box-shadow 0.4s, transform 0.15s;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(50px) scale(0.95); }
+            to   { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* Shimmer gradient border on hover */
+        .login-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 22px;
+            padding: 1.5px;
+            background: linear-gradient(135deg,
+                rgba(26,86,219,0.6),
+                rgba(99,102,241,0.3),
+                rgba(6,182,212,0.5),
+                rgba(26,86,219,0.6));
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.35s;
+        }
+        .login-card:hover::before { opacity: 1; }
+
+        /* Scanning light sweep */
+        .scan-line {
+            position: absolute;
+            left: 0; right: 0;
+            height: 120px;
+            background: linear-gradient(180deg,
+                transparent 0%,
+                rgba(99,102,241,0.07) 50%,
+                transparent 100%);
+            top: -120px;
+            pointer-events: none;
+            animation: scanDown 4s ease-in-out infinite;
+            z-index: 0;
+        }
+        @keyframes scanDown {
+            0%   { top: -120px; }
+            100% { top: 110%; }
+        }
+
+        /* ════════════════════════════════
+           THEME TOGGLE BUTTON
+        ════════════════════════════════ */
+        .theme-toggle {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            border: 1.5px solid var(--input-border);
+            background: var(--input-bg);
+            color: var(--text-sub);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            transition: background 0.2s, border-color 0.2s, transform 0.15s;
+            z-index: 5;
+        }
+        .theme-toggle:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+            transform: scale(1.1) rotate(12deg);
+        }
+
+        /* ════════════════════════════════
+           BRAND HEADER
+        ════════════════════════════════ */
+        .brand-header {
+            text-align: center;
+            margin-bottom: 30px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .logo-wrap {
+            width: 76px;
+            height: 76px;
+            margin: 0 auto 14px;
+            position: relative;
+        }
+
+        /* Rotating ring behind logo */
+        .logo-ring-outer {
+            position: absolute;
+            inset: -5px;
+            border-radius: 22px;
+            background: conic-gradient(
+                from 0deg,
+                rgba(26,86,219,0.8),
+                rgba(99,102,241,0.6),
+                rgba(6,182,212,0.7),
+                rgba(26,86,219,0.8)
+            );
+            animation: ringRotate 3.5s linear infinite;
+            z-index: 0;
+        }
+        @keyframes ringRotate {
+            from { transform: rotate(0deg); }
+            to   { transform: rotate(360deg); }
+        }
+
+        /* Mask so only the border shows */
+        .logo-ring-outer::after {
+            content: '';
+            position: absolute;
+            inset: 3px;
+            border-radius: 19px;
+            background: var(--card-bg);
+        }
+
+        .logo-inner {
+            position: relative;
+            z-index: 1;
+            width: 76px;
+            height: 76px;
+            border-radius: 20px;
+            background: linear-gradient(135deg, #1a56db 0%, #6366f1 60%, #06b6d4 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 28px rgba(99,102,241,0.5);
+            animation: logoBob 3.5s ease-in-out infinite;
+        }
+        @keyframes logoBob {
+            0%,100% { transform: translateY(0); }
+            50%     { transform: translateY(-5px); }
+        }
+
+        /* Globe SVG icon inside logo */
+        .logo-inner svg {
+            width: 38px;
+            height: 38px;
+            color: #fff;
+        }
+
+        .brand-name {
+            font-size: 20px;
+            font-weight: 800;
+            color: var(--text-main);
+            letter-spacing: -0.3px;
+            line-height: 1.2;
+            transition: color 0.3s;
+        }
+
+        .brand-tagline {
+            font-size: 12.5px;
+            color: var(--text-sub);
+            margin-top: 4px;
+            transition: color 0.3s;
+        }
+
+        /* ════════════════════════════════
+           SECTION TITLE
+        ════════════════════════════════ */
+        .section-title {
+            font-size: 17px;
+            font-weight: 700;
+            color: var(--text-main);
+            text-align: center;
+            margin-bottom: 24px;
+            position: relative;
+            z-index: 1;
+            transition: color 0.3s;
+        }
+        .section-title::after {
+            content: '';
+            display: block;
+            width: 40px;
+            height: 3px;
+            background: linear-gradient(90deg, #1a56db, #6366f1, #06b6d4);
+            border-radius: 2px;
+            margin: 8px auto 0;
+            animation: lineGrow 0.6s 0.4s both;
+        }
+        @keyframes lineGrow {
+            from { width: 0; opacity: 0; }
+            to   { width: 40px; opacity: 1; }
+        }
+
+        /* ════════════════════════════════
+           FORM FIELDS
+        ════════════════════════════════ */
+        .field-group {
+            margin-bottom: 18px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .field-label {
+            display: block;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-label);
+            letter-spacing: 0.6px;
+            text-transform: uppercase;
+            margin-bottom: 7px;
+            transition: color 0.3s;
+        }
+
+        .field-wrap {
+            position: relative;
+        }
+
+        .field-icon {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--placeholder);
+            pointer-events: none;
+            transition: color 0.2s;
+            display: flex;
+            align-items: center;
+        }
+
+        .field-input {
+            width: 100%;
+            padding: 13px 14px 13px 46px;
+            border: 2px solid var(--input-border);
+            border-radius: 11px;
+            font-size: 15px;
+            color: var(--input-text);
+            background: var(--input-bg);
+            outline: none;
+            transition: border-color 0.25s, box-shadow 0.25s, background 0.25s;
+            font-family: inherit;
+        }
+        .field-input::placeholder { color: var(--placeholder); }
+        .field-input:focus {
+            border-color: var(--accent);
+            background: var(--input-focus-bg);
+            box-shadow: 0 0 0 4px rgba(26,86,219,0.12);
+        }
+        .field-wrap:focus-within .field-icon { color: var(--accent); }
+
+        /* Password toggle */
+        .toggle-pass {
+            position: absolute;
+            right: 13px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--placeholder);
+            font-size: 18px;
+            padding: 2px;
+            transition: color 0.2s;
+            line-height: 1;
+        }
+        .toggle-pass:hover { color: var(--accent); }
+
+        /* Strength bar */
+        .strength-bar {
+            height: 4px;
+            border-radius: 2px;
+            background: var(--input-border);
+            margin-top: 7px;
+            overflow: hidden;
+            display: none;
+        }
+        .strength-fill {
+            height: 100%;
+            border-radius: 2px;
+            transition: width 0.35s ease, background 0.35s ease;
+            width: 0;
+        }
+        .strength-label {
+            font-size: 11px;
+            color: var(--text-sub);
+            margin-top: 4px;
+            display: none;
+        }
+
+        /* ════════════════════════════════
+           OPTIONS ROW
+        ════════════════════════════════ */
+        .options-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 22px;
+            font-size: 13px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .remember-check {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            color: var(--rem-text);
+            transition: color 0.3s;
+        }
+        .remember-check input {
+            accent-color: var(--accent);
+            width: 15px;
+            height: 15px;
+            cursor: pointer;
+        }
+
+        .forgot-link {
+            color: var(--accent);
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.2s, text-decoration 0.2s;
+        }
+        .forgot-link:hover { text-decoration: underline; }
+
+        /* ════════════════════════════════
+           SUBMIT BUTTON
+        ════════════════════════════════ */
+        .btn-login {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #1a56db 0%, #4f46e5 60%, #06b6d4 100%);
+            background-size: 200% 200%;
+            color: #fff;
+            border: none;
+            border-radius: 11px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            letter-spacing: 0.3px;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.15s, box-shadow 0.2s, background-position 0.5s;
+            box-shadow: 0 6px 24px rgba(99,102,241,0.45);
+            z-index: 1;
+        }
+        .btn-login::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(255,255,255,0.2), transparent);
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+        .btn-login:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 14px 36px rgba(99,102,241,0.55);
+            background-position: 100% 0;
+        }
+        .btn-login:hover::before { opacity: 1; }
+        .btn-login:active { transform: translateY(0); }
+
+        /* Ripple */
+        .btn-login .ripple {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.3);
+            transform: scale(0);
+            animation: rippleAnim 0.6s linear;
+            pointer-events: none;
+        }
+        @keyframes rippleAnim {
+            to { transform: scale(4); opacity: 0; }
+        }
+
+        /* Spinner */
+        .btn-login .spinner {
+            display: none;
+            width: 20px;
+            height: 20px;
+            border: 2.5px solid rgba(255,255,255,0.35);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+            margin: 0 auto;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* ════════════════════════════════
+           DIVIDER
+        ════════════════════════════════ */
+        .divider {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 20px 0;
+            color: var(--divider-text);
+            font-size: 12.5px;
+            position: relative;
+            z-index: 1;
+            transition: color 0.3s;
+        }
+        .divider::before,
+        .divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--divider);
+            transition: background 0.3s;
+        }
+
+        /* ════════════════════════════════
+           SOCIAL BUTTONS
+        ════════════════════════════════ */
+        .social-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .social-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 11px;
+            border: 2px solid var(--soc-border);
+            border-radius: 11px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--soc-text);
+            text-decoration: none;
+            background: var(--soc-bg);
+            cursor: pointer;
+            transition: border-color 0.2s, color 0.2s, transform 0.15s, background 0.2s;
+        }
+        .social-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+            background: var(--soc-hover-bg);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 14px rgba(26,86,219,0.15);
+        }
+
+        /* ════════════════════════════════
+           SIGNUP ROW
+        ════════════════════════════════ */
+        .signup-row {
+            text-align: center;
+            font-size: 14px;
+            color: var(--su-text);
+            margin-bottom: 18px;
+            position: relative;
+            z-index: 1;
+            transition: color 0.3s;
+        }
+        .signup-row a {
+            color: var(--accent);
+            font-weight: 700;
+            text-decoration: none;
+        }
+        .signup-row a:hover { text-decoration: underline; }
+
+        /* ════════════════════════════════
+           TRUST BADGES
+        ════════════════════════════════ */
+        .trust-badges {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            padding-top: 16px;
+            border-top: 1px solid var(--trust-border);
+            position: relative;
+            z-index: 1;
+            transition: border-color 0.3s;
+        }
+        .trust-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 11px;
+            color: var(--trust-text);
+            transition: color 0.3s;
+        }
+        .trust-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #22c55e;
+            box-shadow: 0 0 6px rgba(34,197,94,0.5);
+            animation: dotPulse 2s ease-in-out infinite;
+        }
+        @keyframes dotPulse {
+            0%,100% { box-shadow: 0 0 4px rgba(34,197,94,0.4); }
+            50%     { box-shadow: 0 0 10px rgba(34,197,94,0.8); }
+        }
+
+        /* ════════════════════════════════
+           TOAST NOTIFICATION
+        ════════════════════════════════ */
+        .toast {
+            position: fixed;
+            top: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-80px);
+            background: linear-gradient(135deg, #1a56db, #4f46e5);
+            color: #fff;
+            padding: 13px 24px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            opacity: 0;
+            transition: transform 0.4s cubic-bezier(0.34,1.3,0.64,1), opacity 0.3s;
+            z-index: 9999;
+            pointer-events: none;
+            box-shadow: 0 8px 28px rgba(99,102,241,0.45);
+            white-space: nowrap;
+        }
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+        .toast.error {
+            background: linear-gradient(135deg, #dc2626, #b91c1c);
+            box-shadow: 0 8px 28px rgba(220,38,38,0.45);
+        }
+
+        /* ════════════════════════════════
+           DJANGO ERROR MESSAGES
+        ════════════════════════════════ */
+        .error-list {
+            background: #fef2f2;
+            border: 1.5px solid #fca5a5;
+            border-radius: 10px;
+            padding: 12px 16px;
+            margin-bottom: 18px;
+            font-size: 14px;
+            color: #b91c1c;
+            position: relative;
+            z-index: 1;
+        }
+        .error-list ul { padding-left: 16px; }
+
+        /* ════════════════════════════════
+           ANIMATED STARS (background deco)
+        ════════════════════════════════ */
+        .stars {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+        }
+        .star {
+            position: absolute;
+            background: #fff;
+            border-radius: 50%;
+            animation: twinkle ease-in-out infinite;
+        }
+        @keyframes twinkle {
+            0%,100% { opacity: 0.05; transform: scale(1); }
+            50%     { opacity: 0.4;  transform: scale(1.3); }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ═══ Background elements ═══ -->
+<div class="stars"   id="stars"></div>
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+<div class="orb orb-3"></div>
+<div class="orb orb-4"></div>
+<div class="particles" id="particles"></div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<div class="login-wrapper">
+    <div class="login-card" id="loginCard">
+
+        <!-- Scanning light -->
+        <div class="scan-line"></div>
+
+        <!-- Theme toggle -->
+        <button class="theme-toggle" id="themeBtn" type="button" aria-label="Toggle dark mode">🌙</button>
+
+        <!-- Brand -->
+        <div class="brand-header">
+            <div class="logo-wrap">
+                <div class="logo-ring-outer"></div>
+                <div class="logo-inner">
+                    <!-- Globe icon -->
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"/>
+                        <path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+                    </svg>
+                </div>
+            </div>
+            <div class="brand-name">Global Smart Tourism</div>
+            <div class="brand-tagline">Enterprise access management</div>
+        </div>
+
+        <div class="section-title">Sign in to your account</div>
+
+        <!-- Django form errors -->
+        {% if form.errors %}
+        <div class="error-list">
+            <strong>Please fix the following:</strong>
+            <ul>
+                {% for field in form %}
+                    {% for error in field.errors %}
+                        <li>{{ error }}</li>
+                    {% endfor %}
+                {% endfor %}
+                {% for error in form.non_field_errors %}
+                    <li>{{ error }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+
+        <!-- LOGIN FORM -->
+        <form method="POST" id="loginForm" novalidate>
+            {% csrf_token %}
+
+            <!-- Username -->
+            <div class="field-group">
+                <label class="field-label" for="username">Username</label>
+                <div class="field-wrap">
+                    <span class="field-icon">
+                        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <circle cx="12" cy="8" r="4"/>
+                            <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
+                        </svg>
+                    </span>
+                    <input
+                        class="field-input"
+                        type="text"
+                        id="username"
+                        name="username"
+                        placeholder="Enter your username"
+                        autocomplete="username"
+                        value="{{ request.POST.username }}"
+                        required
+                    >
+                </div>
+            </div>
+
+            <!-- Password -->
+            <div class="field-group">
+                <label class="field-label" for="password">Password</label>
+                <div class="field-wrap">
+                    <span class="field-icon">
+                        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <rect x="3" y="11" width="18" height="11" rx="2"/>
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                        </svg>
+                    </span>
+                    <input
+                        class="field-input"
+                        type="password"
+                        id="password"
+                        name="password"
+                        placeholder="Enter your password"
+                        autocomplete="current-password"
+                        style="padding-right: 44px;"
+                        required
+                    >
+                    <button class="toggle-pass" id="togglePass" type="button" aria-label="Toggle password visibility">👁</button>
+                </div>
+                <div class="strength-bar" id="strengthBar">
+                    <div class="strength-fill" id="strengthFill"></div>
+                </div>
+                <div class="strength-label" id="strengthLabel"></div>
+            </div>
+
+            <!-- Remember + Forgot -->
+            <div class="options-row">
+                <label class="remember-check">
+                    <input type="checkbox" name="remember" id="remember"> Remember me
+                </label>
+                <a href="/forgot-password/" class="forgot-link">Forgot password?</a>
+            </div>
+
+            <!-- Submit -->
+            <button class="btn-login" type="submit" id="loginBtn">
+                <span id="btnText">Sign in</span>
+                <div class="spinner" id="btnSpinner"></div>
+            </button>
+        </form>
+
+        <!-- Social divider -->
+        <div class="divider">or continue with</div>
+
+        <div class="social-row">
+            <a class="social-btn" href="https://www.google.com/" rel="noopener">
+                <svg width="18" height="18" viewBox="0 0 24 24">
+                    <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                    <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                    <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+                    <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+                </svg>
+                Google
+            </a>
+            <a class="social-btn" href="https://www.microsoft.com/en-in" rel="noopener">
+                <svg width="18" height="18" viewBox="0 0 24 24">
+                    <path fill="#f25022" d="M1 1h10v10H1z"/>
+                    <path fill="#00a4ef" d="M13 1h10v10H13z"/>
+                    <path fill="#7fba00" d="M1 13h10v10H1z"/>
+                    <path fill="#ffb900" d="M13 13h10v10H13z"/>
+                </svg>
+                Microsoft
+            </a>
+        </div>
+
+        <!-- Signup -->
+        <div class="signup-row">
+            New here? <a href="/signup/">Create a free account →</a>
+        </div>
+
+        <!-- Trust badges -->
+        <div class="trust-badges">
+            <div class="trust-item"><div class="trust-dot"></div>256-bit SSL</div>
+            <div class="trust-item"><div class="trust-dot"></div>SOC 2 certified</div>
+            <div class="trust-item"><div class="trust-dot"></div>GDPR compliant</div>
+        </div>
+
+    </div><!-- /.login-card -->
+</div><!-- /.login-wrapper -->
+
+<script>
+(function () {
+
+    /* ─── Dark / Light mode toggle ─── */
+    const themeBtn = document.getElementById('themeBtn');
+    let dark = false;
+    themeBtn.addEventListener('click', function () {
+        dark = !dark;
+        document.body.classList.toggle('dark-mode', dark);
+        themeBtn.textContent = dark ? '☀️' : '🌙';
+    });
+
+    /* ─── Toast helper ─── */
+    function showToast(msg, isError) {
+        const t = document.getElementById('toast');
+        t.textContent = msg;
+        t.className = 'toast show' + (isError ? ' error' : '');
+        clearTimeout(t._timer);
+        t._timer = setTimeout(function () {
+            t.className = 'toast' + (isError ? ' error' : '');
+        }, 3000);
+    }
+
+    /* ─── Stars background ─── */
+    var starsEl = document.getElementById('stars');
+    for (var s = 0; s < 60; s++) {
+        var st = document.createElement('div');
+        var sz = 1 + Math.random() * 2.5;
+        st.className = 'star';
+        st.style.cssText = [
+            'width:' + sz + 'px',
+            'height:' + sz + 'px',
+            'left:' + (Math.random() * 100) + '%',
+            'top:' + (Math.random() * 100) + '%',
+            'animation-duration:' + (2 + Math.random() * 4) + 's',
+            'animation-delay:' + (Math.random() * 5) + 's'
+        ].join(';');
+        starsEl.appendChild(st);
+    }
+
+    /* ─── Floating particles ─── */
+    var pcEl = document.getElementById('particles');
+    var colors = ['#60a5fa','#818cf8','#a5b4fc','#67e8f9','#ffffff'];
+    for (var i = 0; i < 22; i++) {
+        var p = document.createElement('div');
+        var sz2 = 3 + Math.random() * 10;
+        p.className = 'particle';
+        p.style.cssText = [
+            'width:' + sz2 + 'px',
+            'height:' + sz2 + 'px',
+            'left:' + (Math.random() * 100) + '%',
+            'bottom:-' + (Math.random() * 60) + 'px',
+            'background:' + colors[Math.floor(Math.random() * colors.length)],
+            'animation-duration:' + (10 + Math.random() * 15) + 's',
+            'animation-delay:' + (Math.random() * 12) + 's',
+            'opacity:0.12'
+        ].join(';');
+        pcEl.appendChild(p);
+    }
+
+    /* ─── Password toggle ─── */
+    var passInput = document.getElementById('password');
+    var toggleBtn = document.getElementById('togglePass');
+    toggleBtn.addEventListener('click', function () {
+        var show = passInput.type === 'password';
+        passInput.type = show ? 'text' : 'password';
+        toggleBtn.textContent = show ? '🙈' : '👁';
+    });
+
+    /* ─── Password strength ─── */
+    var sbar  = document.getElementById('strengthBar');
+    var sfill = document.getElementById('strengthFill');
+    var slab  = document.getElementById('strengthLabel');
+    var levels = [
+        { pct:'20%', color:'#ef4444', label:'Very weak'   },
+        { pct:'40%', color:'#f97316', label:'Weak'        },
+        { pct:'65%', color:'#eab308', label:'Fair'        },
+        { pct:'85%', color:'#22c55e', label:'Strong'      },
+        { pct:'100%',color:'#16a34a', label:'Very strong' }
+    ];
+    passInput.addEventListener('input', function () {
+        var v = passInput.value;
+        if (!v) { sbar.style.display='none'; slab.style.display='none'; return; }
+        sbar.style.display = 'block';
+        slab.style.display = 'block';
+        var score = 0;
+        if (v.length >= 8)           score++;
+        if (v.length >= 12)          score++;
+        if (/[A-Z]/.test(v))         score++;
+        if (/[0-9]/.test(v))         score++;
+        if (/[^A-Za-z0-9]/.test(v)) score++;
+        var lvl = levels[Math.min(score, 4)];
+        sfill.style.width      = lvl.pct;
+        sfill.style.background = lvl.color;
+        slab.textContent       = lvl.label;
+        slab.style.color       = lvl.color;
+    });
+
+    /* ─── 3D Card tilt on mouse move ─── */
+    var card = document.getElementById('loginCard');
+    document.addEventListener('mousemove', function (e) {
+        var rect = card.getBoundingClientRect();
+        var cx   = rect.left + rect.width  / 2;
+        var cy   = rect.top  + rect.height / 2;
+        var dx   = (e.clientX - cx) / rect.width;
+        var dy   = (e.clientY - cy) / rect.height;
+        card.style.transform = 'perspective(900px) rotateY(' + (dx * 6) + 'deg) rotateX(' + (-dy * 5) + 'deg)';
+    });
+    card.addEventListener('mouseleave', function () {
+        card.style.transition = 'transform 0.6s ease';
+        card.style.transform  = '';
+        setTimeout(function () { card.style.transition = ''; }, 600);
+    });
+
+    /* ─── Ripple effect on submit button ─── */
+    var loginBtn = document.getElementById('loginBtn');
+    loginBtn.addEventListener('click', function (e) {
+        var r    = document.createElement('span');
+        var rect = loginBtn.getBoundingClientRect();
+        var size = Math.max(rect.width, rect.height);
+        r.className = 'ripple';
+        r.style.width  = r.style.height = size + 'px';
+        r.style.left   = (e.clientX - rect.left - size / 2) + 'px';
+        r.style.top    = (e.clientY - rect.top  - size / 2) + 'px';
+        loginBtn.appendChild(r);
+        setTimeout(function () { r.remove(); }, 650);
+    });
+
+    /* ─── Form validation + submit ─── */
+    var form    = document.getElementById('loginForm');
+    var btnText = document.getElementById('btnText');
+    var spinner = document.getElementById('btnSpinner');
+
+    form.addEventListener('submit', function (e) {
+        var u = document.getElementById('username').value.trim();
+        var p = passInput.value;
+        if (!u || !p) {
+            e.preventDefault();
+            showToast('Please fill in all fields.', true);
+            return;
+        }
+        btnText.style.display  = 'none';
+        spinner.style.display  = 'block';
+        showToast('Signing you in…', false);
+    });
+
+    /* ─── Input field focus glow animation ─── */
+    var inputs = document.querySelectorAll('.field-input');
+    inputs.forEach(function (inp) {
+        inp.addEventListener('focus', function () {
+            inp.parentElement.style.transform = 'scale(1.01)';
+            inp.parentElement.style.transition = 'transform 0.2s';
+        });
+        inp.addEventListener('blur', function () {
+            inp.parentElement.style.transform = '';
+        });
+    });
+
+})();
+</script>
+
+</body>
+</html>

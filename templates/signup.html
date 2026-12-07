@@ -1,0 +1,853 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Account — Global Smart Tourism</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <script src="{% static 'js/main.js' %}"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 30px 20px 40px;
+            background: url("{% static 'images/lo-bg1.jpg' %}") no-repeat center center fixed;
+            background-size: cover;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(0,20,50,0.45) 0%, rgba(0,51,102,0.35) 50%, rgba(0,10,30,0.50) 100%);
+            z-index: 0;
+        }
+
+        /* Particles */
+        .particles {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 1;
+            overflow: hidden;
+        }
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            opacity: 0.12;
+            animation: floatUp linear infinite;
+        }
+        @keyframes floatUp {
+            0%   { transform: translateY(100vh) rotate(0deg);   opacity: 0.12; }
+            100% { transform: translateY(-120px) rotate(360deg); opacity: 0; }
+        }
+
+        /* Card */
+        .signup-wrapper {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            max-width: 480px;
+            margin: 0 auto;
+        }
+
+        .signup-card {
+            background: rgba(255, 255, 255, 0.97);
+            border-radius: 22px;
+            padding: 40px 38px 36px;
+            box-shadow:
+                0 30px 70px rgba(0,0,0,0.45),
+                0 0 0 1px rgba(255,255,255,0.12);
+            animation: slideUp 0.65s cubic-bezier(0.34,1.56,0.64,1) both;
+        }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(44px) scale(0.95); }
+            to   { opacity: 1; transform: translateY(0)     scale(1); }
+        }
+
+        /* Brand header */
+        .brand-header { text-align: center; margin-bottom: 28px; }
+
+        .brand-logo-img {
+            width: 80px;
+            height: 80px;
+            object-fit: contain;
+            display: block;
+            margin: 0 auto 12px;
+            border-radius: 16px;
+            filter: drop-shadow(0 8px 18px rgba(0,51,102,0.35));
+            animation: logoPulse 2.5s ease-in-out infinite;
+        }
+        @keyframes logoPulse {
+            0%,100% { filter: drop-shadow(0 8px 18px rgba(0,51,102,0.35)); }
+            50%      { filter: drop-shadow(0 10px 28px rgba(0,102,204,0.55)); }
+        }
+
+        .brand-name    { font-size: 19px; font-weight: 800; color: #003366; letter-spacing: -0.3px; }
+        .brand-tagline { font-size: 12px; color: #6b7280; margin-top: 3px; }
+
+        /* Step progress */
+        .steps-bar {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 22px;
+        }
+        .step-dot {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: 2px solid #e5e7eb;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 700;
+            color: #9ca3af;
+            background: #fff;
+            transition: all 0.3s;
+            position: relative;
+            z-index: 1;
+        }
+        .step-dot.active { border-color: #003366; color: #fff; background: #003366; }
+        .step-dot.done   { border-color: #22c55e; color: #fff; background: #22c55e; }
+        .step-line {
+            flex: 1;
+            height: 2px;
+            background: #e5e7eb;
+            max-width: 52px;
+            transition: background 0.3s;
+        }
+        .step-line.done { background: #22c55e; }
+
+        /* Section title */
+        .section-title {
+            font-size: 17px;
+            font-weight: 700;
+            color: #111827;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .section-title::after {
+            content: '';
+            display: block;
+            width: 38px;
+            height: 3px;
+            background: linear-gradient(90deg, #003366, #0066cc);
+            border-radius: 2px;
+            margin: 7px auto 0;
+        }
+
+        /* Error / success boxes */
+        .error-box {
+            background: #fef2f2;
+            border: 1.5px solid #fca5a5;
+            border-radius: 10px;
+            padding: 11px 14px;
+            margin-bottom: 16px;
+            font-size: 13px;
+            color: #b91c1c;
+            display: none;
+        }
+
+        /* Fields */
+        .field-group  { margin-bottom: 15px; }
+
+        .field-label {
+            display: block;
+            font-size: 11px;
+            font-weight: 700;
+            color: #374151;
+            letter-spacing: 0.6px;
+            text-transform: uppercase;
+            margin-bottom: 6px;
+        }
+
+        .field-wrap { position: relative; }
+
+        .field-icon {
+            position: absolute;
+            left: 13px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #9ca3af;
+            pointer-events: none;
+            transition: color 0.2s;
+            display: flex;
+            align-items: center;
+        }
+        .field-wrap:focus-within .field-icon { color: #003366; }
+
+        .field-input {
+            width: 100%;
+            padding: 12px 13px 12px 44px;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 14px;
+            color: #111827;
+            background: #f9fafb;
+            outline: none;
+            transition: border-color 0.25s, box-shadow 0.25s, background 0.2s;
+        }
+        .field-input::placeholder { color: #9ca3af; }
+        .field-input:focus {
+            border-color: #003366;
+            background: #fff;
+            box-shadow: 0 0 0 4px rgba(0,51,102,0.08);
+        }
+        .field-input.valid   { border-color: #22c55e; }
+        .field-input.invalid { border-color: #ef4444; }
+
+        /* Select field */
+        select.field-input {
+            cursor: pointer;
+            appearance: none;
+            -webkit-appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 14px center;
+        }
+
+        /* Validation tick */
+        .field-valid {
+            position: absolute;
+            right: 13px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #22c55e;
+            font-size: 16px;
+            display: none;
+        }
+        .field-input.valid ~ .field-valid { display: block; }
+
+        /* Password toggle */
+        .toggle-pass {
+            position: absolute;
+            right: 13px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: #9ca3af;
+            font-size: 17px;
+            padding: 0;
+            transition: color 0.2s;
+        }
+        .toggle-pass:hover { color: #003366; }
+
+        /* Strength bar */
+        .strength-bar {
+            height: 4px;
+            border-radius: 2px;
+            background: #e5e7eb;
+            margin-top: 6px;
+            overflow: hidden;
+            display: none;
+        }
+        .strength-fill {
+            height: 100%;
+            border-radius: 2px;
+            transition: width 0.35s ease, background 0.35s ease;
+            width: 0;
+        }
+        .strength-label {
+            font-size: 11px;
+            color: #6b7280;
+            margin-top: 3px;
+            display: none;
+        }
+
+        /* Hint text */
+        .field-hint { font-size: 11px; color: #9ca3af; margin-top: 4px; }
+
+        /* Two-column grid */
+        .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+        /* Terms */
+        .terms-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 9px;
+            margin-bottom: 18px;
+            font-size: 13px;
+            color: #374151;
+        }
+        .terms-row input {
+            accent-color: #003366;
+            margin-top: 2px;
+            width: 15px;
+            height: 15px;
+            flex-shrink: 0;
+            cursor: pointer;
+        }
+        .terms-row a { color: #003366; font-weight: 600; text-decoration: none; }
+        .terms-row a:hover { text-decoration: underline; }
+
+        /* Buttons */
+        .btn-primary {
+            padding: 13px;
+            background: linear-gradient(135deg, #003366, #0055aa);
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.15s, box-shadow 0.2s;
+            width: 100%;
+        }
+        .btn-primary::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(255,255,255,0.15), transparent);
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 32px rgba(0,51,102,0.42); }
+        .btn-primary:hover::before { opacity: 1; }
+        .btn-primary:active { transform: translateY(0); }
+
+        .btn-back {
+            padding: 13px;
+            background: #e5e7eb;
+            color: #374151;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.2s;
+            flex: 0 0 90px;
+        }
+        .btn-back:hover { background: #d1d5db; }
+
+        .btn-row { display: flex; gap: 10px; }
+
+        /* Spinner inside button */
+        .btn-spinner {
+            display: none;
+            width: 18px;
+            height: 18px;
+            border: 2px solid rgba(255,255,255,0.4);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+            margin: 0 auto;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* Divider */
+        .divider {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 20px 0;
+            color: #9ca3af;
+            font-size: 12px;
+        }
+        .divider::before,
+        .divider::after { content: ''; flex: 1; height: 1px; background: #e5e7eb; }
+
+        /* Social buttons */
+        .social-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px; }
+        .social-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            padding: 11px;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #374151;
+            text-decoration: none;
+            background: #fff;
+            transition: all 0.2s;
+        }
+        .social-btn:hover { border-color: #003366; color: #003366; transform: translateY(-1px); }
+
+        /* Login link */
+        .login-row { text-align: center; font-size: 13px; color: #6b7280; margin-top: 14px; }
+        .login-row a { color: #003366; font-weight: 700; text-decoration: none; }
+        .login-row a:hover { text-decoration: underline; }
+
+        /* Trust badges */
+        .trust-badges {
+            display: flex;
+            justify-content: center;
+            gap: 18px;
+            margin-top: 18px;
+            padding-top: 14px;
+            border-top: 1px solid #f3f4f6;
+        }
+        .trust-item { display: flex; align-items: center; gap: 5px; font-size: 11px; color: #9ca3af; }
+        .trust-dot  { width: 6px; height: 6px; border-radius: 50%; background: #22c55e; }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            top: 22px;
+            right: 22px;
+            background: #003366;
+            color: #fff;
+            padding: 12px 20px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            opacity: 0;
+            transform: translateX(90px);
+            transition: all 0.3s cubic-bezier(0.34,1.2,0.64,1);
+            z-index: 1000;
+            pointer-events: none;
+            max-width: 300px;
+        }
+        .toast.show { opacity: 1; transform: translateX(0); }
+    </style>
+</head>
+<body>
+
+<!-- Particles -->
+<div class="particles" id="particles"></div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<div class="signup-wrapper">
+    <div class="signup-card">
+
+        <!-- Brand -->
+        <div class="brand-header">
+            <img
+                src="{% static 'images/logo.png' %}"
+                alt="Global Smart Tourism Logo"
+                class="brand-logo-img"
+            >
+            <div class="brand-name">Global Smart Tourism</div>
+            <div class="brand-tagline">Create your free account</div>
+        </div>
+
+        <!-- Step progress bar -->
+        <div class="steps-bar">
+            <div class="step-dot active" id="s1">1</div>
+            <div class="step-line" id="l1"></div>
+            <div class="step-dot" id="s2">2</div>
+            <div class="step-line" id="l2"></div>
+            <div class="step-dot" id="s3">3</div>
+        </div>
+
+        <div class="section-title" id="stepTitle">Account details</div>
+
+        <!-- Django error messages -->
+        {% if form.errors %}
+        <div class="error-box" style="display:block">
+            {% for field in form %}
+                {% for error in field.errors %}<div>{{ error }}</div>{% endfor %}
+            {% endfor %}
+            {% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="error-box" id="jsErrorBox"></div>
+
+        <form method="POST" id="signupForm" novalidate>
+            {% csrf_token %}
+
+            <!-- Hidden consolidated fields submitted on final step -->
+            <input type="hidden" name="first_name"  id="h_fname">
+            <input type="hidden" name="last_name"   id="h_lname">
+            <input type="hidden" name="username"    id="h_username">
+            <input type="hidden" name="email"       id="h_email">
+            <input type="hidden" name="phone"       id="h_phone">
+            <input type="hidden" name="country"     id="h_country">
+            <input type="hidden" name="role"        id="h_role">
+            <input type="hidden" name="password"    id="h_password">
+
+            <!-- ── Step 1: Account details ── -->
+            <div id="step1">
+                <div class="row-2">
+                    <div class="field-group">
+                        <label class="field-label" for="fname">First name</label>
+                        <div class="field-wrap">
+                            <span class="field-icon">
+                                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+                            </span>
+                            <input class="field-input" type="text" id="fname" placeholder="John" autocomplete="given-name">
+                            <span class="field-valid">✓</span>
+                        </div>
+                    </div>
+                    <div class="field-group">
+                        <label class="field-label" for="lname">Last name</label>
+                        <div class="field-wrap">
+                            <span class="field-icon">
+                                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+                            </span>
+                            <input class="field-input" type="text" id="lname" placeholder="Doe" autocomplete="family-name">
+                            <span class="field-valid">✓</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="field-group">
+                    <label class="field-label" for="username">Username</label>
+                    <div class="field-wrap">
+                        <span class="field-icon">
+                            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 12h8M8 8h8M8 16h4"/></svg>
+                        </span>
+                        <input class="field-input" type="text" id="username_input" placeholder="john_doe" autocomplete="username">
+                        <span class="field-valid">✓</span>
+                    </div>
+                    <div class="field-hint">Letters, numbers, and underscores only</div>
+                </div>
+
+                <div class="field-group">
+                    <label class="field-label" for="email_input">Email address</label>
+                    <div class="field-wrap">
+                        <span class="field-icon">
+                            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 7 10-7"/></svg>
+                        </span>
+                        <input class="field-input" type="email" id="email_input" placeholder="john@example.com" autocomplete="email">
+                        <span class="field-valid">✓</span>
+                    </div>
+                </div>
+
+                <button class="btn-primary" type="button" onclick="goStep2()">Continue →</button>
+            </div>
+
+            <!-- ── Step 2: Personal info ── -->
+            <div id="step2" style="display:none">
+                <div class="field-group">
+                    <label class="field-label" for="phone_input">Phone number</label>
+                    <div class="field-wrap">
+                        <span class="field-icon">
+                            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6.6 10.8a15.4 15.4 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.24 11.4 11.4 0 0 0 3.6.6 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.6 3.6a1 1 0 0 1-.24 1L6.6 10.8z"/></svg>
+                        </span>
+                        <input class="field-input" type="tel" id="phone_input" placeholder="+91 98765 43210" autocomplete="tel">
+                        <span class="field-valid">✓</span>
+                    </div>
+                </div>
+
+                <div class="field-group">
+                    <label class="field-label" for="country_input">Country</label>
+                    <div class="field-wrap">
+                        <span class="field-icon">
+                            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                        </span>
+                        <input class="field-input" type="text" id="country_input" placeholder="India" autocomplete="country-name">
+                        <span class="field-valid">✓</span>
+                    </div>
+                </div>
+
+                <div class="field-group">
+                    <label class="field-label" for="role_select">I am a</label>
+                    <div class="field-wrap">
+                        <span class="field-icon">
+                            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                        </span>
+                        <select class="field-input" id="role_select">
+                            <option value="">Select your role…</option>
+                            <option>Tourist</option>
+                            <option>Travel Agent</option>
+                            <option>Tour Operator</option>
+                            <option>Hotel / Resort</option>
+                            <option>Government Official</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="btn-row">
+                    <button class="btn-back" type="button" onclick="goStep1()">← Back</button>
+                    <button class="btn-primary" type="button" onclick="goStep3()">Continue →</button>
+                </div>
+            </div>
+
+            <!-- ── Step 3: Password ── -->
+            <div id="step3" style="display:none">
+                <div class="field-group">
+                    <label class="field-label" for="pass1">Password</label>
+                    <div class="field-wrap">
+                        <span class="field-icon">
+                            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                        </span>
+                        <input class="field-input" type="password" id="pass1" placeholder="Create a strong password" autocomplete="new-password">
+                        <button class="toggle-pass" id="tp1" type="button" aria-label="Toggle password">👁</button>
+                    </div>
+                    <div class="strength-bar" id="strengthBar">
+                        <div class="strength-fill" id="strengthFill"></div>
+                    </div>
+                    <div class="strength-label" id="strengthLabel"></div>
+                </div>
+
+                <div class="field-group">
+                    <label class="field-label" for="pass2">Confirm password</label>
+                    <div class="field-wrap">
+                        <span class="field-icon">
+                            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                        </span>
+                        <input class="field-input" type="password" id="pass2" placeholder="Re-enter password" autocomplete="new-password">
+                        <button class="toggle-pass" id="tp2" type="button" aria-label="Toggle confirm password">👁</button>
+                        <span class="field-valid" id="matchTick" style="display:none">✓</span>
+                    </div>
+                    <div class="field-hint" id="matchHint"></div>
+                </div>
+
+                <div class="terms-row">
+                    <input type="checkbox" id="terms" name="terms">
+                    <label for="terms">
+                        I agree to the <a href="/terms/">Terms of Service</a> and <a href="/privacy/">Privacy Policy</a>
+                    </label>
+                </div>
+
+                <div class="btn-row">
+                    <button class="btn-back" type="button" onclick="goStep2Back()">← Back</button>
+                    <button class="btn-primary" type="button" id="submitBtn" onclick="submitForm()">
+                        <span id="submitText">Create account</span>
+                        <div class="btn-spinner" id="submitSpinner"></div>
+                    </button>
+                </div>
+            </div>
+
+        </form>
+
+        <!-- Social signup -->
+        <div class="divider">or sign up with</div>
+        <div class="social-row">
+            <a class="social-btn" href="/auth/social/google/">
+                <svg width="17" height="17" viewBox="0 0 24 24">
+                    <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                    <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                    <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+                    <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+                </svg>
+                Google
+            </a>
+            <a class="social-btn" href="/auth/social/microsoft/">
+                <svg width="17" height="17" viewBox="0 0 24 24">
+                    <path fill="#f25022" d="M1 1h10v10H1z"/>
+                    <path fill="#00a4ef" d="M13 1h10v10H13z"/>
+                    <path fill="#7fba00" d="M1 13h10v10H1z"/>
+                    <path fill="#ffb900" d="M13 13h10v10H13z"/>
+                </svg>
+                Microsoft
+            </a>
+        </div>
+
+        <div class="login-row">Already have an account? <a href="/login/">Sign in →</a></div>
+
+        <div class="trust-badges">
+            <div class="trust-item"><div class="trust-dot"></div>256-bit SSL</div>
+            <div class="trust-item"><div class="trust-dot"></div>Free forever</div>
+            <div class="trust-item"><div class="trust-dot"></div>No spam</div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+(function () {
+
+    /* ── Toast ── */
+    function showToast(msg, ok = true) {
+        const t = document.getElementById('toast');
+        t.textContent = msg;
+        t.style.background = ok ? '#003366' : '#dc2626';
+        t.classList.add('show');
+        setTimeout(() => t.classList.remove('show'), 3200);
+    }
+
+    /* ── Error box ── */
+    function showError(msg) {
+        const b = document.getElementById('jsErrorBox');
+        b.textContent = msg;
+        b.style.display = 'block';
+        b.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        setTimeout(() => b.style.display = 'none', 4000);
+    }
+
+    /* ── Step manager ── */
+    const stepTitles = ['Account details', 'Personal info', 'Set your password'];
+
+    function setStep(n) {
+        [1, 2, 3].forEach(i => {
+            document.getElementById('step' + i).style.display = i === n ? 'block' : 'none';
+            const dot = document.getElementById('s' + i);
+            if (i < n)      { dot.className = 'step-dot done';   dot.textContent = '✓'; }
+            else if (i === n){ dot.className = 'step-dot active'; dot.textContent = i;   }
+            else             { dot.className = 'step-dot';        dot.textContent = i;   }
+            if (i < 3) {
+                document.getElementById('l' + i).className = 'step-line' + (i < n ? ' done' : '');
+            }
+        });
+        document.getElementById('stepTitle').textContent = stepTitles[n - 1];
+        document.getElementById('jsErrorBox').style.display = 'none';
+    }
+
+    /* ── Step 1 → 2 ── */
+    window.goStep2 = function () {
+        const fn = document.getElementById('fname').value.trim();
+        const ln = document.getElementById('lname').value.trim();
+        const un = document.getElementById('username_input').value.trim();
+        const em = document.getElementById('email_input').value.trim();
+        if (!fn || !ln)   { showError('Enter your first and last name.'); return; }
+        if (!un)           { showError('Choose a username.'); return; }
+        if (!/^[a-zA-Z0-9_]+$/.test(un)) { showError('Username can only contain letters, numbers, and underscores.'); return; }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { showError('Enter a valid email address.'); return; }
+        setStep(2);
+    };
+
+    window.goStep1 = function () { setStep(1); };
+
+    /* ── Step 2 → 3 ── */
+    window.goStep3 = function () {
+        const ph = document.getElementById('phone_input').value.trim();
+        const co = document.getElementById('country_input').value.trim();
+        const ro = document.getElementById('role_select').value;
+        if (!ph || !co) { showError('Fill in your phone number and country.'); return; }
+        if (!ro)         { showError('Select your role.'); return; }
+        setStep(3);
+    };
+
+    window.goStep2Back = function () { setStep(2); };
+
+    /* ── Password toggle ── */
+    function setupToggle(inputId, btnId) {
+        document.getElementById(btnId).addEventListener('click', function () {
+            const inp  = document.getElementById(inputId);
+            const show = inp.type === 'password';
+            inp.type        = show ? 'text' : 'password';
+            this.textContent = show ? '🙈' : '👁';
+        });
+    }
+    setupToggle('pass1', 'tp1');
+    setupToggle('pass2', 'tp2');
+
+    /* ── Password strength ── */
+    const levels = [
+        { pct: '18%',  color: '#ef4444', label: 'Very weak' },
+        { pct: '38%',  color: '#f97316', label: 'Weak' },
+        { pct: '62%',  color: '#eab308', label: 'Fair' },
+        { pct: '84%',  color: '#22c55e', label: 'Strong' },
+        { pct: '100%', color: '#16a34a', label: 'Very strong' },
+    ];
+
+    document.getElementById('pass1').addEventListener('input', function () {
+        const v   = this.value;
+        const bar = document.getElementById('strengthBar');
+        const fil = document.getElementById('strengthFill');
+        const lbl = document.getElementById('strengthLabel');
+        if (!v) { bar.style.display = 'none'; lbl.style.display = 'none'; return; }
+        bar.style.display = 'block';
+        lbl.style.display = 'block';
+        let s = 0;
+        if (v.length >= 8)            s++;
+        if (v.length >= 12)           s++;
+        if (/[A-Z]/.test(v))          s++;
+        if (/[0-9]/.test(v))          s++;
+        if (/[^A-Za-z0-9]/.test(v))   s++;
+        const lvl = levels[Math.min(s, 4)];
+        fil.style.width      = lvl.pct;
+        fil.style.background = lvl.color;
+        lbl.textContent      = lvl.label;
+        lbl.style.color      = lvl.color;
+        checkMatch();
+    });
+
+    document.getElementById('pass2').addEventListener('input', checkMatch);
+
+    function checkMatch() {
+        const p1   = document.getElementById('pass1').value;
+        const p2   = document.getElementById('pass2').value;
+        const tick = document.getElementById('matchTick');
+        const hint = document.getElementById('matchHint');
+        const inp2 = document.getElementById('pass2');
+        if (!p2) return;
+        if (p1 === p2) {
+            tick.style.display = 'block';
+            hint.textContent   = 'Passwords match';
+            hint.style.color   = '#22c55e';
+            inp2.classList.add('valid');
+            inp2.classList.remove('invalid');
+        } else {
+            tick.style.display = 'none';
+            hint.textContent   = 'Passwords do not match';
+            hint.style.color   = '#ef4444';
+            inp2.classList.remove('valid');
+            inp2.classList.add('invalid');
+        }
+    }
+
+    /* ── Final submit ── */
+    window.submitForm = function () {
+        const p1    = document.getElementById('pass1').value;
+        const p2    = document.getElementById('pass2').value;
+        const terms = document.getElementById('terms').checked;
+        if (p1.length < 8)   { showError('Password must be at least 8 characters.'); return; }
+        if (p1 !== p2)        { showError('Passwords do not match.'); return; }
+        if (!terms)           { showError('Accept the Terms of Service to continue.'); return; }
+
+        /* Populate hidden fields before real POST */
+        document.getElementById('h_fname').value    = document.getElementById('fname').value.trim();
+        document.getElementById('h_lname').value    = document.getElementById('lname').value.trim();
+        document.getElementById('h_username').value = document.getElementById('username_input').value.trim();
+        document.getElementById('h_email').value    = document.getElementById('email_input').value.trim();
+        document.getElementById('h_phone').value    = document.getElementById('phone_input').value.trim();
+        document.getElementById('h_country').value  = document.getElementById('country_input').value.trim();
+        document.getElementById('h_role').value     = document.getElementById('role_select').value;
+        document.getElementById('h_password').value = p1;
+
+        /* Show spinner */
+        document.getElementById('submitText').style.display    = 'none';
+        document.getElementById('submitSpinner').style.display = 'block';
+
+        /* Submit the real form */
+        document.getElementById('signupForm').submit();
+    };
+
+    /* ── Inline validation on blur ── */
+    ['fname', 'lname', 'username_input', 'email_input', 'phone_input', 'country_input'].forEach(id => {
+        document.getElementById(id).addEventListener('blur', function () {
+            if (this.value.trim()) this.classList.add('valid');
+            else this.classList.remove('valid');
+        });
+    });
+
+    /* ── Particles ── */
+    const pc     = document.getElementById('particles');
+    const colors = ['#60a5fa', '#93c5fd', '#dbeafe', '#ffffff'];
+    for (let i = 0; i < 20; i++) {
+        const p  = document.createElement('div');
+        const sz = 4 + Math.random() * 14;
+        p.className = 'particle';
+        p.style.cssText = [
+            `width:${sz}px`, `height:${sz}px`,
+            `left:${Math.random() * 100}%`,
+            `bottom:-${Math.random() * 60}px`,
+            `background:${colors[Math.floor(Math.random() * colors.length)]}`,
+            `animation-duration:${9 + Math.random() * 13}s`,
+            `animation-delay:${Math.random() * 10}s`
+        ].join(';');
+        pc.appendChild(p);
+    }
+
+})();
+</script>
+
+</body>
+</html>

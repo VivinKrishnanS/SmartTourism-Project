@@ -1,0 +1,120 @@
+.dash-hero {
+  padding: 40px 44px 28px;
+  background: var(--paper);
+}
+
+.dash-hero__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--teal);
+  background: rgba(27, 75, 67, 0.08);
+  padding: 5px 10px;
+  border-radius: 999px;
+}
+
+.dash-hero__title {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(26px, 3vw, 36px);
+  line-height: 1.18;
+  color: var(--ink-navy);
+  margin: 16px 0 10px;
+  max-width: 640px;
+}
+
+.dash-hero__sub {
+  font-family: var(--font-body);
+  font-size: 14.5px;
+  color: var(--slate-60);
+  max-width: 520px;
+  margin: 0 0 26px;
+  line-height: 1.55;
+}
+
+/* ===== Search console ===== */
+.dash-hero__console {
+  display: flex;
+  align-items: stretch;
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 6px;
+  box-shadow: 0 8px 24px rgba(18, 33, 61, 0.06);
+  max-width: 820px;
+  gap: 4px;
+}
+
+.dash-hero__field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  padding: 10px 12px;
+  color: var(--slate-60);
+  min-width: 0;
+}
+
+.dash-hero__field input {
+  border: none;
+  outline: none;
+  background: transparent;
+  font-family: var(--font-body);
+  font-size: 14px;
+  color: var(--slate);
+  width: 100%;
+}
+
+.dash-hero__field input::placeholder {
+  color: rgba(43, 45, 66, 0.4);
+}
+
+.dash-hero__divider {
+  width: 1px;
+  background: var(--line);
+  margin: 8px 0;
+}
+
+.dash-hero__submit {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--amber);
+  color: var(--ink-navy);
+  border: none;
+  border-radius: 10px;
+  padding: 0 20px;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  transition: filter 0.15s ease;
+  flex-shrink: 0;
+}
+
+.dash-hero__submit:hover {
+  filter: brightness(1.05);
+}
+
+@media (max-width: 720px) {
+  .dash-hero {
+    padding: 28px 20px 20px;
+  }
+  .dash-hero__console {
+    flex-direction: column;
+  }
+  .dash-hero__divider {
+    width: auto;
+    height: 1px;
+    margin: 0 8px;
+  }
+  .dash-hero__submit {
+    padding: 12px;
+    justify-content: center;
+    margin-top: 4px;
+  }
+}

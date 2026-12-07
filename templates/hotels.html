@@ -1,0 +1,2232 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hotels | Global Smart Tourism</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Fraunces:ital,wght@0,500;0,600;0,700;1,600&display=swap" rel="stylesheet">
+    <!-- FontAwesome for original looking icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <script src="{% static 'js/main.js' %}"></script>
+    <style>
+        :root {
+            --primary: #C9A45C;
+            --primary-hover: #DEC07F;
+            --primary-soft: rgba(201, 164, 92, 0.14);
+            --on-brass: #1A1306;
+            --background: #0A0D14;
+            --surface: #141A26;
+            --surface-2: #1B2233;
+            --text-main: #F3EEE4;
+            --text-muted: #98A1B5;
+            --text-faint: #5E6678;
+            --border: #262E40;
+            --accent-yellow: #D8B468;
+            --radius-md: 14px;
+            --radius-sm: 10px;
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.45), 0 1px 2px rgba(0, 0, 0, 0.3);
+            --shadow-md: 0 16px 36px -12px rgba(0, 0, 0, 0.55);
+        }
+
+        /* Light theme overrides — wins over :root because of higher specificity */
+        html[data-theme="light"] {
+            --primary: #C9A45C;
+            --primary-hover: #B8924A;
+            --primary-soft: rgba(201, 164, 92, 0.12);
+            --on-brass: #1A1306;
+            --background: #FAF7F0;
+            --surface: #FFFFFF;
+            --surface-2: #F4F0E6;
+            --text-main: #211D17;
+            --text-muted: #6B6357;
+            --text-faint: #9B958A;
+            --border: #E6E0D4;
+            --accent-yellow: #B8924A;
+            --shadow-sm: 0 1px 3px rgba(33, 29, 23, 0.08), 0 1px 2px rgba(33, 29, 23, 0.05);
+            --shadow-md: 0 16px 36px -12px rgba(33, 29, 23, 0.16);
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+            background-color: var(--background);
+            color: var(--text-main);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        ::selection {
+            background: var(--primary-soft);
+            color: var(--text-main);
+        }
+
+        :focus-visible {
+            outline: 2px solid var(--primary);
+            outline-offset: 2px;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar {
+            width: 10px;
+            height: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--background);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 8px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--text-faint);
+        }
+
+        /* Navbar Layout */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 40px;
+            background: #141A26;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 1px solid #262E40;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 0;
+            text-decoration: none;
+        }
+
+        .brand-logo {
+            height: 38px;
+            width: auto;
+            object-fit: contain;
+        }
+
+        .brand-icon {
+            display: none;
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: var(--primary);
+            color: var(--on-brass);
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .brand-name {
+            font-size: 20px;
+            font-weight: 700;
+            color: #F3EEE4;
+            letter-spacing: -0.2px;
+        }
+
+        .brand-name em {
+            font-style: normal;
+            color: var(--primary);
+        }
+
+        .navbar ul {
+            display: flex;
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            gap: 28px;
+        }
+
+        .navbar ul li a {
+            text-decoration: none;
+            color: #98A1B5;
+            font-weight: 500;
+            font-size: 15px;
+            transition: color 0.2s ease;
+            position: relative;
+            padding: 4px 0;
+        }
+
+        .navbar ul li a:hover, .navbar ul li a.active {
+            color: var(--primary);
+        }
+
+        .navbar ul li a.active::after {
+            content: '';
+            position: absolute;
+            bottom: -20px;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--primary);
+            border-radius: 2px 2px 0 0;
+        }
+
+        .page-container {
+            padding: 40px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* ===== Hero ===== */
+        .hero {
+            position: relative;
+            background:
+                radial-gradient(ellipse 900px 480px at 88% -8%, rgba(201, 164, 92, 0.16), transparent 60%),
+                linear-gradient(180deg, #0D1320 0%, var(--background) 100%);
+            padding: 84px 40px 76px;
+            overflow: hidden;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .hero-rings {
+            position: absolute;
+            top: -90px;
+            right: -90px;
+            width: 460px;
+            height: 460px;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .hero-rings span {
+            position: absolute;
+            inset: 0;
+            border: 1px solid rgba(201, 164, 92, 0.12);
+            border-radius: 50%;
+        }
+
+        .hero-rings span:nth-child(2) {
+            inset: 58px;
+            border-color: rgba(201, 164, 92, 0.18);
+        }
+
+        .hero-inner {
+            max-width: 880px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+            text-align: center;
+        }
+
+        .hero-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--primary);
+            font-weight: 600;
+            margin-bottom: 18px;
+        }
+
+        .hero-eyebrow::before {
+            content: '';
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--primary);
+            display: inline-block;
+        }
+
+        .hero-title {
+            font-family: 'Fraunces', serif;
+            font-weight: 600;
+            font-size: clamp(30px, 4.2vw, 50px);
+            line-height: 1.14;
+            color: var(--text-main);
+            margin: 0 0 18px 0;
+            letter-spacing: -0.01em;
+        }
+
+        .hero-title em {
+            font-style: italic;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .hero-subtitle {
+            font-size: 16px;
+            line-height: 1.65;
+            color: var(--text-muted);
+            max-width: 640px;
+            margin: 0 auto 36px auto;
+        }
+
+        .hero-stats {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 28px;
+            flex-wrap: wrap;
+        }
+
+        .hero-stat {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .hero-stat-value {
+            font-family: 'Fraunces', serif;
+            font-size: 26px;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .hero-stat-label {
+            font-size: 12px;
+            color: var(--text-faint);
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            margin-top: 2px;
+        }
+
+        .hero-stat-divider {
+            width: 1px;
+            height: 32px;
+            background: var(--border);
+        }
+
+        .hero-cta {
+            margin-top: 34px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .btn-hero-primary {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 14px 30px;
+            border-radius: 999px;
+            border: 1px solid var(--primary);
+            color: var(--primary);
+            background: transparent;
+            font-weight: 600;
+            font-size: 14px;
+            text-decoration: none;
+            transition: background 0.2s, color 0.2s, transform 0.2s;
+        }
+
+        .btn-hero-primary:hover {
+            background: var(--primary);
+            color: var(--on-brass);
+            transform: translateY(-2px);
+        }
+
+        .hero-trust {
+            margin-top: 26px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 24px;
+            flex-wrap: wrap;
+            font-size: 12.5px;
+            color: var(--text-faint);
+        }
+
+        .hero-trust span {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .hero-trust i {
+            color: var(--primary);
+            font-size: 12px;
+        }
+
+        .hero-scroll-cue {
+            position: absolute;
+            bottom: 16px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            color: var(--text-faint);
+            font-size: 11px;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            text-decoration: none;
+        }
+
+        @media (prefers-reduced-motion: no-preference) {
+            .hero-eyebrow, .hero-title, .hero-subtitle, .hero-stats, .hero-cta, .hero-trust {
+                opacity: 0;
+                transform: translateY(14px);
+                animation: heroRise 0.7s ease forwards;
+            }
+            .hero-eyebrow { animation-delay: 0.05s; }
+            .hero-title { animation-delay: 0.15s; }
+            .hero-subtitle { animation-delay: 0.28s; }
+            .hero-stats { animation-delay: 0.4s; }
+            .hero-cta { animation-delay: 0.5s; }
+            .hero-trust { animation-delay: 0.58s; }
+            .hero-scroll-cue i {
+                animation: scrollCueBounce 1.8s ease-in-out infinite;
+            }
+        }
+
+        @keyframes scrollCueBounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(5px); }
+        }
+
+        @keyframes heroRise {
+            to { opacity: 1; transform: none; }
+        }
+
+        @media (max-width: 768px) {
+            .hero {
+                padding: 56px 20px 40px;
+            }
+            .hero-stats {
+                gap: 20px;
+            }
+        }
+
+        /* Section heading above the controls panel */
+        .section-heading {
+            margin-bottom: 24px;
+        }
+
+        .section-heading h2 {
+            font-family: 'Fraunces', serif;
+            font-size: 26px;
+            font-weight: 600;
+            color: var(--text-main);
+            margin: 0 0 6px 0;
+        }
+
+        .section-heading p {
+            margin: 0;
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        /* Search and Filter Panel */
+        .controls-panel {
+            display: flex;
+            background: var(--surface);
+            padding: 16px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-sm);
+            gap: 16px;
+            flex-wrap: wrap;
+            align-items: center;
+            margin-bottom: 32px;
+        }
+
+        .search-wrapper {
+            position: relative;
+            flex: 1;
+            min-width: 260px;
+        }
+
+        .search-wrapper i {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 12px 12px 12px 40px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            font-family: inherit;
+            font-size: 14px;
+            box-sizing: border-box;
+            transition: all 0.2s;
+            background: var(--surface-2);
+            color: var(--text-main);
+        }
+
+        .search-input::placeholder {
+            color: var(--text-faint);
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: var(--surface-2);
+            box-shadow: 0 0 0 3px var(--primary-soft);
+        }
+
+        .filter-select {
+            padding: 12px 16px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            background: var(--surface-2);
+            font-family: inherit;
+            font-size: 14px;
+            color: var(--text-main);
+            cursor: pointer;
+            min-width: 160px;
+            transition: all 0.2s;
+        }
+
+        .filter-select:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: var(--on-brass);
+            border: none;
+            padding: 12px 24px;
+            border-radius: var(--radius-sm);
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: background 0.2s;
+            white-space: nowrap;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+        }
+
+        /* GRID BOX / CARD LAYOUT - exactly 3 per row on desktop */
+        .hotel-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+            scroll-margin-top: 90px;
+        }
+
+        .hotel-box {
+            background: var(--surface);
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+        }
+
+        .hotel-box:hover {
+            transform: translateY(-6px);
+            box-shadow: var(--shadow-md), 0 0 0 1px rgba(201, 164, 92, 0.2);
+            border-color: rgba(201, 164, 92, 0.35);
+        }
+
+        /* Real cover photo (first of the 3 images) */
+        .hotel-cover {
+            height: 200px;
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(135deg, #1B2233 0%, #141A26 100%);
+        }
+
+        .hotel-cover img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.4s ease;
+        }
+
+        .hotel-box:hover .hotel-cover img {
+            transform: scale(1.06);
+        }
+
+        .photo-count-badge {
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            background: rgba(15, 23, 42, 0.7);
+            color: #fff;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            backdrop-filter: blur(2px);
+        }
+
+        .hotel-content {
+            padding: 24px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .hotel-meta-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+
+        .hotel-id {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--primary);
+            background: var(--primary-soft);
+            padding: 4px 10px;
+            border-radius: 20px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .rating-badge {
+            background-color: var(--primary-soft);
+            color: var(--primary);
+            padding: 4px 8px;
+            border-radius: var(--radius-sm);
+            font-weight: 600;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .rating-badge i {
+            color: var(--accent-yellow);
+        }
+
+        .hotel-name {
+            font-family: 'Fraunces', serif;
+            font-size: 19px;
+            font-weight: 600;
+            color: var(--text-main);
+            margin: 0 0 8px 0;
+            line-height: 1.3;
+        }
+
+        .hotel-location {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .hotel-desc {
+            font-size: 13.5px;
+            color: var(--text-muted);
+            line-height: 1.55;
+            margin: 0 0 20px 0;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .hotel-pricing-footer {
+            border-top: 1px solid var(--border);
+            padding-top: 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .price-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .price-label {
+            font-size: 11px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .price-value {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-top: 2px;
+        }
+
+        .price-unit {
+            font-size: 13px;
+            font-weight: 400;
+            color: var(--text-muted);
+        }
+
+        .btn-card-action {
+            background: var(--surface-2);
+            color: var(--text-main);
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-card-action:hover {
+            background: var(--primary);
+            color: var(--on-brass);
+        }
+
+        .no-records {
+            grid-column: 1 / -1;
+            text-align: center;
+            color: var(--text-muted);
+            padding: 80px 40px;
+            background: var(--surface);
+            border-radius: var(--radius-md);
+            border: 2px dashed var(--border);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .no-records.active {
+            display: flex;
+        }
+
+        .no-records i {
+            font-size: 48px;
+            color: var(--text-faint);
+        }
+
+        .no-records p {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        /* ===== Hotel Detail Modal (3-image gallery) ===== */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.65);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            padding: 20px;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-box {
+            background: var(--surface);
+            border-radius: var(--radius-md);
+            max-width: 920px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+            display: grid;
+            grid-template-columns: 1.1fr 1fr;
+            box-shadow: var(--shadow-md), 0 25px 50px -12px rgb(0 0 0 / 0.35);
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 16px;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-main);
+            box-shadow: var(--shadow-sm);
+            transition: background 0.2s, color 0.2s;
+        }
+
+        .modal-close:hover {
+            background: var(--primary);
+            color: var(--on-brass);
+        }
+
+        .modal-gallery {
+            display: flex;
+            flex-direction: column;
+            background: var(--background);
+        }
+
+        .modal-main-img-wrap {
+            height: 320px;
+            overflow: hidden;
+        }
+
+        #modalMainImg {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .modal-thumbs {
+            display: flex;
+            gap: 8px;
+            padding: 12px;
+        }
+
+        .modal-thumbs img {
+            width: 100%;
+            height: 56px;
+            object-fit: cover;
+            border-radius: 6px;
+            cursor: pointer;
+            opacity: 0.55;
+            border: 2px solid transparent;
+            transition: opacity 0.2s, border-color 0.2s;
+        }
+
+        .modal-thumbs img:hover {
+            opacity: 0.85;
+        }
+
+        .modal-thumbs img.active-thumb {
+            opacity: 1;
+            border-color: var(--primary);
+        }
+
+        .modal-info {
+            padding: 30px 28px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .modal-id-rating {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-name {
+            font-family: 'Fraunces', serif;
+            font-size: 25px;
+            font-weight: 600;
+            margin: 0;
+            color: var(--text-main);
+        }
+
+        .modal-location {
+            font-size: 14px;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin: 0;
+        }
+
+        .modal-desc {
+            font-size: 14.5px;
+            color: var(--text-muted);
+            line-height: 1.6;
+            margin: 0;
+        }
+
+        .modal-amenities {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .amenity-tag {
+            background: var(--primary-soft);
+            color: var(--primary);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid var(--border);
+            padding-top: 18px;
+            margin-top: auto;
+        }
+
+        .modal-footer .btn-primary {
+            padding: 12px 22px;
+        }
+
+        /* Footer */
+        .site-footer {
+            border-top: 1px solid var(--border);
+            margin-top: 50px;
+            padding: 30px 40px;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 13px;
+        }
+
+        /* Responsive Settings */
+        @media (max-width: 1100px) {
+            .hotel-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .navbar {
+                flex-direction: column;
+                gap: 16px;
+                padding: 16px 20px;
+            }
+            .navbar ul {
+                gap: 16px;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            .page-container {
+                padding: 24px 16px;
+            }
+            .controls-panel {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .filter-select {
+                width: 100%;
+            }
+            .hotel-grid {
+                grid-template-columns: 1fr;
+            }
+            .modal-box {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar" id="navbar">
+    <a href="/" class="brand">
+        <img src="{% static 'images/logo.png' %}" alt="Global Smart Tourism Logo" class="brand-logo"
+             onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+        <div class="brand-icon"><i class="fa-solid fa-earth-asia"></i></div>
+        <span class="brand-name">Global <em>Smart</em> Tourism</span>
+    </a>
+    <ul>
+        <li><a href="/dashboard/">Dashboard</a></li>
+        <li><a href="/packages/">Packages</a></li>
+        <li><a href="/bookings/">Bookings</a></li>
+        <li><a href="/hotels/" class="active">Hotels</a></li>
+        <li><button class="theme-toggle-btn" data-theme-toggle aria-label="Toggle dark mode"><i class="fa-solid fa-moon"></i></button></li>
+    </ul>
+</nav>
+
+<section class="hero">
+    <div class="hero-rings" aria-hidden="true"><span></span><span></span></div>
+    <div class="hero-inner">
+        <span class="hero-eyebrow">Curated Global Portfolio</span>
+        <h1 class="hero-title">Thirty rooms worth <em>changing time zones</em> for.</h1>
+        <p class="hero-subtitle">From a sail-shaped tower over the Arabian Gulf to overwater villas on a private Maldivian reef, every address here earned its place for what it's actually like to wake up there &mdash; not just its star rating.</p>
+        <div class="hero-stats">
+            <div class="hero-stat">
+                <span class="hero-stat-value">30</span>
+                <span class="hero-stat-label">Properties</span>
+            </div>
+            <div class="hero-stat-divider"></div>
+            <div class="hero-stat">
+                <span class="hero-stat-value">15</span>
+                <span class="hero-stat-label">Countries</span>
+            </div>
+            <div class="hero-stat-divider"></div>
+            <div class="hero-stat">
+                <span class="hero-stat-value">4.7</span>
+                <span class="hero-stat-label">Avg. Rating</span>
+            </div>
+            <div class="hero-stat-divider"></div>
+            <div class="hero-stat">
+                <span class="hero-stat-value">&#8377;18,500</span>
+                <span class="hero-stat-label">From / Night</span>
+            </div>
+        </div>
+
+        <div class="hero-cta">
+            <a href="#hotelGrid" class="btn-hero-primary">
+                Browse All Properties <i class="fa-solid fa-arrow-right"></i>
+            </a>
+        </div>
+
+        <div class="hero-trust">
+            <span><i class="fa-solid fa-circle-check"></i> Hand-vetted properties</span>
+            <span><i class="fa-solid fa-circle-check"></i> Verified nightly rates</span>
+            <span><i class="fa-solid fa-circle-check"></i> Refreshed for 2026</span>
+        </div>
+    </div>
+
+    <a href="#hotelGrid" class="hero-scroll-cue">
+        Scroll
+        <i class="fa-solid fa-chevron-down"></i>
+    </a>
+</section>
+
+<div class="page-container">
+
+    <div class="section-heading">
+        <h2>Explore the Collection</h2>
+        <p>Search, sort, and filter all 30 properties below.</p>
+    </div>
+
+    <!-- Controls Bar -->
+    <div class="controls-panel">
+        <div class="search-wrapper">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" id="searchInput" class="search-input" placeholder="Search hotels by name or destination...">
+        </div>
+        <select class="filter-select" id="sortSelect">
+            <option value="">Sort by Rating</option>
+            <option value="high">Highest First</option>
+            <option value="low">Lowest First</option>
+        </select>
+        <select class="filter-select" id="priceSelect">
+            <option value="">Price Range</option>
+            <option value="budget">Budget (under &#8377;35,000)</option>
+            <option value="luxury">Luxury (&#8377;35,000+)</option>
+        </select>
+        <button class="btn-primary">
+            <i class="fa-solid fa-plus"></i> Add New Hotel
+        </button>
+    </div>
+
+    <div class="hotel-grid" id="hotelGrid">
+        <div class="hotel-box"
+             data-name="The Leela Palace Bengaluru"
+             data-location="Bengaluru, India"
+             data-rating="4.7"
+             data-price="18500"
+             data-desc="A regal palace-style luxury hotel blending royal Mysore architecture with modern indulgence."
+             data-amenities="Free WiFi,Spa,Pool,Fine Dining"
+             data-images='["{% static "images/leela1.jpg" %}", "{% static "images/leela2.jpg" %}", "{% static "images/leela3.jpg" %}"]'
+             onclick="openModal(this)">
+            <div class="hotel-cover">
+                <img src="{% static "images/leela1.jpg" %}" alt="The Leela Palace Bengaluru" loading="lazy">
+                <span class="photo-count-badge"><i class="fa-solid fa-images"></i> 3</span>
+            </div>
+            <div class="hotel-content">
+                <div>
+                    <div class="hotel-meta-top">
+                        <span class="hotel-id">ID: H01</span>
+                        <span class="rating-badge"><i class="fa-solid fa-star"></i> 4.7</span>
+                    </div>
+                    <h3 class="hotel-name">The Leela Palace Bengaluru</h3>
+                    <div class="hotel-location"><i class="fa-solid fa-location-dot"></i> Bengaluru, India</div>
+                    <p class="hotel-desc">A regal palace-style luxury hotel blending royal Mysore architecture with modern indulgence.</p>
+                </div>
+                <div class="hotel-pricing-footer">
+                    <div class="price-group">
+                        <span class="price-label">Price Per Night</span>
+                        <div class="price-value">&#8377;18,500<span class="price-unit">/night</span></div>
+                    </div>
+                    <button class="btn-card-action" title="View Details">
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="hotel-box"
+             data-name="Burj Al Arab Jumeirah"
+             data-location="Dubai, UAE"
+             data-rating="4.8"
+             data-price="145000"
+             data-desc="An iconic sail-shaped tower rising from its own island, offering all-suite opulence over the Arabian Gulf."
+             data-amenities="Private Beach,Butler Service,Spa,Fine Dining"
+             data-images='["{% static "images/burjalarab1.jpg" %}", "{% static "images/burjalarab2.jpg" %}", "{% static "images/burjalarab3.jpg" %}"]'
+             onclick="openModal(this)">
+            <div class="hotel-cover">
+                <img src="{% static "images/burjalarab1.jpg" %}" alt="Burj Al Arab Jumeirah" loading="lazy">
+                <span class="photo-count-badge"><i class="fa-solid fa-images"></i> 3</span>
+            </div>
+            <div class="hotel-content">
+                <div>
+                    <div class="hotel-meta-top">
+                        <span class="hotel-id">ID: H02</span>
+                        <span class="rating-badge"><i class="fa-solid fa-star"></i> 4.8</span>
+                    </div>
+                    <h3 class="hotel-name">Burj Al Arab Jumeirah</h3>
+                    <div class="hotel-location"><i class="fa-solid fa-location-dot"></i> Dubai, UAE</div>
+                    <p class="hotel-desc">An iconic sail-shaped tower rising from its own island, offering all-suite opulence over the Arabian Gulf.</p>
+                </div>
+                <div class="hotel-pricing-footer">
+                    <div class="price-group">
+                        <span class="price-label">Price Per Night</span>
+                        <div class="price-value">&#8377;145,000<span class="price-unit">/night</span></div>
+                    </div>
+                    <button class="btn-card-action" title="View Details">
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="hotel-box"
+             data-name="The Ritz Paris"
+             data-location="Paris, France"
+             data-rating="4.9"
+             data-price="125000"
+             data-desc="A historic Place Vendome address that has hosted royalty and legends since 1898."
+             data-amenities="Spa,Fine Dining,Bar,Concierge"
+             data-images='["{% static "images/ritzparis1.jpg" %}", "{% static "images/ritzparis2.jpg" %}", "{% static "images/ritzparis3.jpg" %}"]'
+             onclick="openModal(this)">
+            <div class="hotel-cover">
+                <img src="{% static "images/ritzparis1.jpg" %}" alt="The Ritz Paris" loading="lazy">
+                <span class="photo-count-badge"><i class="fa-solid fa-images"></i> 3</span>
+            </div>
+            <div class="hotel-content">
+                <div>
+                    <div class="hotel-meta-top">
+                        <span class="hotel-id">ID: H03</span>
+                        <span class="rating-badge"><i class="fa-solid fa-star"></i> 4.9</span>
+                    </div>
+                    <h3 class="hotel-name">The Ritz Paris</h3>
+                    <div class="hotel-location"><i class="fa-solid fa-location-dot"></i> Paris, France</div>
+                    <p class="hotel-desc">A historic Place Vendome address that has hosted royalty and legends since 1898.</p>
+                </div>
+                <div class="hotel-pricing-footer">
+                    <div class="price-group">
+                        <span class="price-label">Price Per Night</span>
+                        <div class="price-value">&#8377;125,000<span class="price-unit">/night</span></div>
+                    </div>
+                    <button class="btn-card-action" title="View Details">
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="hotel-box"
+             data-name="The Plaza Hotel"
+             data-location="New York, USA"
+             data-rating="4.6"
+             data-price="68000"
+             data-desc="A Fifth Avenue landmark overlooking Central Park, famed for timeless Gilded Age grandeur."
+             data-amenities="Free WiFi,Fine Dining,Fitness Center,Concierge"
+             data-images='["{% static "images/plaza1.jpg" %}", "{% static "images/plaza2.jpg" %}", "{% static "images/plaza3.jpg" %}"]'
+             onclick="openModal(this)">
+            <div class="hotel-cover">
+                <img src="{% static "images/plaza1.jpg" %}" alt="The Plaza Hotel" loading="lazy">
+                <span class="photo-count-badge"><i class="fa-solid fa-images"></i> 3</span>
+            </div>
+            <div class="hotel-content">
+                <div>
+                    <div class="hotel-meta-top">
+                        <span class="hotel-id">ID: H04</span>
+                        <span class="rating-badge"><i class="fa-solid fa-star"></i> 4.6</span>
+                    </div>
+                    <h3 class="hotel-name">The Plaza Hotel</h3>
+                    <div class="hotel-location"><i class="fa-solid fa-location-dot"></i> New York, USA</div>
+                    <p class="hotel-desc">A Fifth Avenue landmark overlooking Central Park, famed for timeless Gilded Age grandeur.</p>
+                </div>
+                <div class="hotel-pricing-footer">
+                    <div class="price-group">
+                        <span class="price-label">Price Per Night</span>
+                        <div class="price-value">&#8377;68,000<span class="price-unit">/night</span></div>
+                    </div>
+                    <button class="btn-card-action" title="View Details">
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="hotel-box"
+             data-name="Marina Bay Sands"
+             data-location="Singapore"
+             data-rating="4.6"
+             data-price="42000"
+             data-desc="Home to the world-famous rooftop infinity pool, this integrated resort defines the city skyline."
+             data-amenities="Infinity Pool,Casino,Shopping Mall,Spa"
+             data-images='["{% static "images/marinabay1.jpg" %}", "{% static "images/marinabay2.jpg" %}", "{% static "images/marinabay3.jpg" %}"]'
+             onclick="openModal(this)">
+            <div class="hotel-cover">
+                <img src="{% static "images/marinabay1.jpg" %}" alt="Marina Bay Sands" loading="lazy">
+                <span class="photo-count-badge"><i class="fa-solid fa-images"></i> 3</span>
+            </div>
+            <div class="hotel-content">
+                <div>
+                    <div class="hotel-meta-top">
+                        <span class="hotel-id">ID: H05</span>
+                        <span class="rating-badge"><i class="fa-solid fa-star"></i> 4.6</span>
+                    </div>
+                    <h3 class="hotel-name">Marina Bay Sands</h3>
+                    <div class="hotel-location"><i class="fa-solid fa-location-dot"></i> Singapore</div>
+                    <p class="hotel-desc">Home to the world-famous rooftop infinity pool, this integrated resort defines the city skyline.</p>
+                </div>
+                <div class="hotel-pricing-footer">
+                    <div class="price-group">
+                        <span class="price-label">Price Per Night</span>
+                        <div class="price-value">&#8377;42,000<span class="price-unit">/night</span></div>
+                    </div>
+                    <button class="btn-card-action" title="View Details">
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="hotel-box"
+             data-name="The Savoy"
+             data-location="London, UK"
+             data-rating="4.7"
+             data-price="58000"
+             data-desc="An Edwardian icon on the Strand, celebrated for its Art Deco glamour and riverside views."
+             data-amenities="Spa,Fine Dining,Afternoon Tea,Bar"
+             data-images='["{% static "images/savoy1.jpg" %}", "{% static "images/savoy2.jpg" %}", "{% static "images/savoy3.jpg" %}"]'
+             onclick="openModal(this)">
+            <div class="hotel-cover">
+                <img src="{% static "images/savoy1.jpg" %}" alt="The Savoy" loading="lazy">
+                <span class="photo-count-badge"><i class="fa-solid fa-images"></i> 3</span>
+            </div>
+            <div class="hotel-content">
+                <div>
+                    <div class="hotel-meta-top">
+                        <span class="hotel-id">ID: H06</span>
+                        <span class="rating-badge"><i class="fa-solid fa-star"></i> 4.7</span>
+                    </div>
+                    <h3 class="hotel-name">The Savoy</h3>
+                    <div class="hotel-location"><i class="fa-solid fa-location-dot"></i> London, UK</div>
+                    <p class="hotel-desc">An Edwardian icon on the Strand, celebrated for its Art Deco glamour and riverside views.</p>
+                </div>
+                <div class="hotel-pricing-footer">
+                    <div class="price-group">
+                        <span class="price-label">Price Per Night</span>
+                        <div class="price-value">&#8377;58,000<span class="price-unit">/night</span></div>
+                    </div>
+                    <button class="btn-card-action" title="View Details">
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="hotel-box"
+             data-name="Atlantis The Palm"
+             data-location="Dubai, UAE"
+             data-rating="4.6"
+             data-price="39000"
+             data-desc="A marine-themed beachfront resort on the Palm Jumeirah, complete with an underwater suite beside the aquarium."
+             data-amenities="Waterpark,Private Beach,Aquarium,Pool"
+             data-images='["{% static "images/atlantis1.jpg" %}", "{% static "images/atlantis2.jpg" %}", "{% static "images/atlantis3.jpg" %}"]'
+             onclick="openModal(this)">
+            <div class="hotel-cover">
+                <img src="{% static "images/atlantis1.jpg" %}" alt="Atlantis The Palm" loading="lazy">
+                <span class="photo-count-badge"><i class="fa-solid fa-images"></i> 3</span>
+            </div>
+            <div class="hotel-content">
+                <div>
+                    <div class="hotel-meta-top">
+                        <span class="hotel-id">ID: H07</span>
+                        <span class="rating-badge"><i class="fa-solid fa-star"></i> 4.6</span>
+                    </div>
+                    <h3 class="hotel-name">Atlantis The Palm</h3>
+                    <div class="hotel-location"><i class="fa-solid fa-location-dot"></i> Dubai, UAE</div>
+                    <p class="hotel-desc">A marine-themed beachfront resort on the Palm Jumeirah, complete with an underwater suite beside the aquarium.</p>
+                </div>
+                <div class="hotel-pricing-footer">
+                    <div class="price-group">
+                        <span class="price-label">Price Per Night</span>
+                        <div class="price-value">&#8377;39,000<span class="price-unit">/night</span></div>
+                    </div>
+                    <button class="btn-card-action" title="View Details">
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="hotel-box"
+             data-name="Taj Mahal Palace"
+             data-location="Mumbai, India"
+             data-rating="4.7"
+             data-price="32000"
+             data-desc="A heritage waterfront landmark facing the Gateway of India, blending Indo-Saracenic grandeur with modern luxury."
+             data-amenities="Free WiFi,Spa,Fine Dining,Pool"
+             data-images='["{% static "images/tajmahalpalace1.jpg" %}", "{% static "images/tajmahalpalace2.jpg" %}", "{% static "images/tajmahalpalace3.jpg" %}"]'
+             onclick="openModal(this)">
+            <div class="hotel-cover">
+                <img src="{% static "images/tajmahalpalace1.jpg" %}" alt="Taj Mahal Palace" loading="lazy">
+                <span class="photo-count-badge"><i class="fa-solid fa-images"></i> 3</span>
+            </div>
+            <div class="hotel-content">
+                <div>
+                    <div class="hotel-meta-top">
+                        <span class="hotel-id">ID: H08</span>
+                        <span class="rating-badge"><i class="fa-solid fa-star"></i> 4.7</span>
+                    </div>
+                    <h3 class="hotel-name">Taj Mahal Palace</h3>
+                    <div class="hotel-location"><i class="fa-solid fa-location-dot"></i> Mumbai, India</div>
+                    <p class="hotel-desc">A heritage waterfront landmark facing the Gateway of India, blending Indo-Saracenic grandeur with modern luxury.</p>
+                </div>
+                <div class="hotel-pricing-footer">
+                    <div class="price-group">
+                        <span class="price-label">Price Per Night</span>
+                        <div class="price-value">&#8377;32,000<span class="price-unit">/night</span></div>
+                    </div>
+                    <button class="btn-card-action" title="View Details">
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="hotel-box"
+             data-name="Hotel de Paris Monte-Carlo"
+             data-location="Monte Carlo, Monaco"
+             data-rating="4.8"
+             data-price="95000"
+             data-desc="A Belle Epoque masterpiece beside the Casino de Monte-Carlo, synonymous with European high society."
+             data-amenities="Casino Access,Spa,Fine Dining,Concierge"
+             data-images='["{% static "images/hoteldeparis1.jpg" %}", "{% static "images/hoteldeparis2.jpg" %}", "{% static "images/hoteldeparis3.jpg" %}"]'
+             onclick="openModal(this)">
+            <div class="hotel-cover">
+                <img src="{% static "images/hoteldeparis1.jpg" %}" alt="Hotel de Paris Monte-Carlo" loading="lazy">
+                <span class="photo-count-badge"><i class="fa-solid fa-images"></i> 3</span>
+            </div>
+            <div class="hotel-content">
+                <div>
+                    <div class="hotel-meta-top">
+                        <span class="hotel-id">ID: H09</span>
+                        <span class="rating-badge"><i class="fa-solid fa-star"></i> 4.8</span>
+                    </div>
+                    <h3 class="hotel-name">Hotel de Paris Monte-Carlo</h3>
+                    <div class="hotel-location"><i class="fa-solid fa-location-dot"></i> Monte Carlo, Monaco</div>
+                    <p class="hotel-desc">A Belle Epoque masterpiece beside the Casino de Monte-Carlo, synonymous with European high society.</p>
+                </div>
+                <div class="hotel-pricing-footer">
+                    <div class="price-group">
+                        <span class="price-label">Price Per Night</span>
+                        <div class="price-value">&#8377;95,000<span class="price-unit">/night</span></div>
+                    </div>
+                    <button class="btn-card-action" title="View Details">
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="hotel-box"
+             data-name="The Oberoi Udaivilas"
+             data-location="Udaipur, India"
+             data-rating="4.9"
+             data-price="45000"
+             data-desc="A palatial lakeside resort on the banks of Lake Pichola, styled after the region's royal heritage."
+             data-amenities="Lake View,Spa,Pool,Butler Service"
+             data-images='["{% static "images/oberoiudaivilas1.jpg" %}", "{% static "images/oberoiudaivilas2.jpg" %}", "{% static "images/oberoiudaivilas3.jpg" %}"]'
+             onclick="openModal(this)">
+            <div class="hotel-cover">
+                <img src="{% static "images/oberoiudaivilas1.jpg" %}" alt="The Oberoi Udaivilas" loading="lazy">
+                <span class="photo-count-badge"><i class="fa-solid fa-images"></i> 3</span>
+            </div>
+            <div class="hotel-content">
+                <div>
+                    <div class="hotel-meta-top">
+                        <span class="hotel-id">ID: H10</span>
+                        <span class="rating-badge"><i class="fa-solid fa-star"></i> 4.9</span>
+                    </div>
+                    <h3 class="hotel-name">The Oberoi Udaivilas</h3>
+                    <div class="hotel-location"><i class="fa-solid fa-location-dot"></i> Udaipur, India</div>
+                    <p class="hotel-desc">A palatial lakeside resort on the banks of Lake Pichola, styled after the region's royal heritage.</p>
+                </div>
+                <div class="hotel-pricing-footer">
+                    <div class="price-group">
+                        <span class="price-label">Price Per Night</span>
+                        <div class="price-value">&#8377;45,000<span class="price-unit">/night</span></div>
+                    </div>
+                    <button class="btn-card-action" title="View Details">
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="hotel-box"
+             data-name="Four Seasons Resort Bora Bora"
+             data-location="Bora Bora, French Polynesia"
+             data-rating="4.8"
+             data-price="110000"
+             data-desc="Overwater bungalows set in a turquoise lagoon beneath the peaks of Mount Otemanu."
+             data-amenities="Overwater Villas,Private Beach,Spa,Snorkeling"
+             data-images='["{% static "images/fourseasonsbora1.jpg" %}", "{% static "images/fourseasonsbora2.jpg" %}", "{% static "images/fourseasonsbora3.jpg" %}"]'
+             onclick="openModal(this)">
+            <div class="hotel-cover">
+                <img src="{% static "images/fourseasonsbora1.jpg" %}" alt="Four Seasons Resort Bora Bora" loading="lazy">
+                <span class="photo-count-badge"><i class="fa-solid fa-images"></i> 3</span>
+            </div>
+            <div class="hotel-content">
+                <div>
+                    <div class="hotel-meta-top">
+                        <span class="hotel-id">ID: H11</span>
+                        <span class="rating-badge"><i class="fa-solid fa-star"></i> 4.8</span>
+                    </div>
+                    <h3 class="hotel-name">Four Seasons Resort Bora Bora</h3>
+                    <div class="hotel-location"><i class="fa-solid fa-location-dot"></i> Bora Bora, French Polynesia</div>
+                    <p class="hotel-desc">Overwater bungalows set in a turquoise lagoon beneath the peaks of Mount Otemanu.</p>
+                </div>
+                <div class="hotel-pricing-footer">
+                    <div class="price-group">
+                        <span class="price-label">Price Per Night</span>
+                        <div class="price-value">&#8377;110,000<span class="price-unit">/night</span></div>
+                    </div>
+                    <button class="btn-card-action" title="View Details">
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="hotel-box"
+             data-name="Aman Tokyo"
+             data-location="Tokyo, Japan"
+             data-rating="4.8"
+             data-price="72000"
+             data-desc="A serene urban sanctuary above the Otemachi financial district, designed around tranquil Japanese minimalism."
+             data-amenities="Spa,City View,Fine Dining,Pool"
+             data-images='["{% static "images/amantokyo1.jpg" %}", "{% static "images/amantokyo2.jpg" %}", "{% static "images/amantokyo3.jpg" %}"]'
+             onclick="openModal(this)">
+            <div class="hotel-cover">
+                <img src="{% static "images/amantokyo1.jpg" %}" alt="Aman Tokyo" loading="lazy">
+                <span class="photo-count-badge"><i class="fa-solid fa-images"></i> 3</span>
+            </div>
+            <div class="hotel-content">
+                <div>
+                    <div class="hotel-meta-top">
+                        <span class="hotel-id">ID: H12</span>
+                        <span class="rating-badge"><i class="fa-solid fa-star"></i> 4.8</span>
+                    </div>
+                    <h3 class="hotel-name">Aman Tokyo</h3>
+                    <div class="hotel-location"><i class="fa-solid fa-location-dot"></i> Tokyo, Japan</div>
+                    <p class="hotel-desc">A serene urban sanctuary above the Otemachi financial district, designed around tranquil Japanese minimalism.</p>
+                </div>
+                <div class="hotel-pricing-footer">
+                    <div class="price-group">
+                        <span class="price-label">Price Per Night</span>
+                        <div class="price-value">&#8377;72,000<span class="price-unit">/night</span></div>
+                    </div>
+                    <button class="btn-card-action" title="View Details">
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="hotel-box"
+             data-name="The Peninsula Hong Kong"
+             data-location="Hong Kong"
+             data-rating="4.7"
+             data-price="48000"
+             data-desc="A grande dame of Asian hospitality on Kowloon's waterfront, famed for its fleet of Rolls-Royce cars."
+             data-amenities="Harbour View,Spa,Fine Dining,Afternoon Tea"
+             data-images='["{% static "images/peninsulahk1.jpg" %}", "{% static "images/peninsulahk2.jpg" %}", "{% static "images/peninsulahk3.jpg" %}"]'
+             onclick="openModal(this)">
+            <div class="hotel-cover">
+                <img src="{% static "images/peninsulahk1.jpg" %}" alt="The Peninsula Hong Kong" loading="lazy">
+                <span class="photo-count-badge"><i class="fa-solid fa-images"></i> 3</span>
+            </div>
+            <div class="hotel-content">
+                <div>
+                    <div class="hotel-meta-top">
+                        <span class="hotel-id">ID: H13</span>
+                        <span class="rating-badge"><i class="fa-solid fa-star"></i> 4.7</span>
+                    </div>
+                    <h3 class="hotel-name">The Peninsula Hong Kong</h3>
+                    <div class="hotel-location"><i class="fa-solid fa-location-dot"></i> Hong Kong</div>
+                    <p class="hotel-desc">A grande dame of Asian hospitality on Kowloon's waterfront, famed for its fleet of Rolls-Royce cars.</p>
+                </div>
+                <div class="hotel-pricing-footer">
+                    <div class="price-group">
+                        <span class="price-label">Price Per Night</span>
+                        <div class="price-value">&#8377;48,000<span class="price-unit">/night</span></div>
+                    </div>
+                    <button class="btn-card-action" title="View Details">
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="hotel-box"
+             data-name="Raffles Hotel Singapore"
+             data-location="Singapore"
+             data-rating="4.8"
+             data-price="65000"
+             data-desc="A colonial-era institution and birthplace of the Singapore Sling, restored to tropical splendour."
+             data-amenities="Spa,Fine Dining,Bar,Courtyard Garden"
+             data-images='["{% static "images/raffles1.jpg" %}", "{% static "images/raffles2.jpg" %}", "{% static "images/raffles3.jpg" %}"]'
+             onclick="openModal(this)">
+            <div class="hotel-cover">
+                <img src="{% static "images/raffles1.jpg" %}" alt="Raffles Hotel Singapore" loading="lazy">
+                <span class="photo-count-badge"><i class="fa-solid fa-images"></i> 3</span>
+            </div>
+            <div class="hotel-content">
+                <div>
+                    <div class="hotel-meta-top">
+                        <span class="hotel-id">ID: H14</span>
+                        <span class="rating-badge"><i class="fa-solid fa-star"></i> 4.8</span>
+                    </div>
+                    <h3 class="hotel-name">Raffles Hotel Singapore</h3>
+                    <div class="hotel-location"><i class="fa-solid fa-location-dot"></i> Singapore</div>
+                    <p class="hotel-desc">A colonial-era institution and birthplace of the Singapore Sling, restored to tropical splendour.</p>
+                </div>
+                <div class="hotel-pricing-footer">
+                    <div class="price-group">
+                        <span class="price-label">Price Per Night</span>
+                        <div class="price-value">&#8377;65,000<span class="price-unit">/night</span></div>
+                    </div>
+                    <button class="btn-card-action" title="View Details">
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="hotel-box"
+             data-name="The Beverly Hills Hotel"
+             data-location="Beverly Hills, USA"
+             data-rating="4.6"
+             data-price="78000"
+             data-desc="The legendary 'Pink Palace' set among palm-lined gardens, a long-time favourite of Hollywood icons."
+             data-amenities="Pool,Fine Dining,Spa,Garden Bungalows"
+             data-images='["{% static "images/beverlyhills1.jpg" %}", "{% static "images/beverlyhills2.jpg" %}", "{% static "images/beverlyhills3.jpg" %}"]'
+             onclick="openModal(this)">
+            <div class="hotel-cover">
+                <img src="{% static "images/beverlyhills1.jpg" %}" alt="The Beverly Hills Hotel" loading="lazy">
+                <span class="photo-count-badge"><i class="fa-solid fa-images"></i> 3</span>
+            </div>
+            <div class="hotel-content">
+                <div>
+                    <div class="hotel-meta-top">
+                        <span class="hotel-id">ID: H15</span>
+                        <span class="rating-badge"><i class="fa-solid fa-star"></i> 4.6</span>
+                    </div>
+                    <h3 class="hotel-name">The Beverly Hills Hotel</h3>
+                    <div class="hotel-location"><i class="fa-solid fa-location-dot"></i> Beverly Hills, USA</div>
+                    <p class="hotel-desc">The legendary 'Pink Palace' set among palm-lined gardens, a long-time favourite of Hollywood icons.</p>
+                </div>
+                <div class="hotel-pricing-footer">
+                    <div class="price-group">
+                        <span class="price-label">Price Per Night</span>
+                        <div class="price-value">&#8377;78,000<span class="price-unit">/night</span></div>
+                    </div>
+                    <button class="btn-card-action" title="View Details">
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="hotel-box"
+             data-name="The Gritti Palace"
+             data-location="Venice, Italy"
+             data-rating="4.7"
+             data-price="62000"
+             data-desc="A 15th-century palazzo on the Grand Canal, once the residence of a Doge of Venice."
+             data-amenities="Canal View,Fine Dining,Spa,Concierge"
+             data-images='["{% static "images/grittipalace1.jpg" %}", "{% static "images/grittipalace2.jpg" %}", "{% static "images/grittipalace3.jpg" %}"]'
+             onclick="openModal(this)">
+            <div class="hotel-cover">
+                <img src="{% static "images/grittipalace1.jpg" %}" alt="The Gritti Palace" loading="lazy">
+                <span class="photo-count-badge"><i class="fa-solid fa-images"></i> 3</span>
+            </div>
+            <div class="hotel-content">
+                <div>
+                    <div class="hotel-meta-top">
+                        <span class="hotel-id">ID: H16</span>
+                        <span class="rating-badge"><i class="fa-solid fa-star"></i> 4.7</span>
+                    </div>
+                    <h3 class="hotel-name">The Gritti Palace</h3>
+                    <div class="hotel-location"><i class="fa-solid fa-location-dot"></i> Venice, Italy</div>
+                    <p class="hotel-desc">A 15th-century palazzo on the Grand Canal, once the residence of a Doge of Venice.</p>
+                </div>
+                <div class="hotel-pricing-footer">
+                    <div class="price-group">
+                        <span class="price-label">Price Per Night</span>
+                        <div class="price-value">&#8377;62,000<span class="price-unit">/night</span></div>
+                    </div>
+                    <button class="btn-card-action" title="View Details">
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="hotel-box"
+             data-name="Mandarin Oriental Bangkok"
+             data-location="Bangkok, Thailand"
+             data-rating="4.8"
+             data-price="28000"
+             data-desc="A riverside legend on the Chao Phraya, blending Thai hospitality with colonial-era charm since 1876."
+             data-amenities="River View,Spa,Pool,Fine Dining"
+             data-images='["{% static "images/mandarinbangkok1.jpg" %}", "{% static "images/mandarinbangkok2.jpg" %}", "{% static "images/mandarinbangkok3.jpg" %}"]'
+             onclick="openModal(this)">
+            <div class="hotel-cover">
+                <img src="{% static "images/mandarinbangkok1.jpg" %}" alt="Mandarin Oriental Bangkok" loading="lazy">
+                <span class="photo-count-badge"><i class="fa-solid fa-images"></i> 3</span>
+            </div>
+            <div class="hotel-content">
+                <div>
+                    <div class="hotel-meta-top">
+                        <span class="hotel-id">ID: H17</span>
+                        <span class="rating-badge"><i class="fa-solid fa-star"></i> 4.8</span>
+                    </div>
+                    <h3 class="hotel-name">Mandarin Oriental Bangkok</h3>
+                    <div class="hotel-location"><i class="fa-solid fa-location-dot"></i> Bangkok, Thailand</div>
+                    <p class="hotel-desc">A riverside legend on the Chao Phraya, blending Thai hospitality with colonial-era charm since 1876.</p>
+                </div>
+                <div class="hotel-pricing-footer">
+                    <div class="price-group">
+                        <span class="price-label">Price Per Night</span>
+                        <div class="price-value">&#8377;28,000<span class="price-unit">/night</span></div>
+                    </div>
+                    <button class="btn-card-action" title="View Details">
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="hotel-box"
+             data-name="Fairmont Banff Springs"
+             data-location="Banff, Canada"
+             data-rating="4.6"
+             data-price="35000"
+             data-desc="A turreted 'Castle in the Rockies' surrounded by mountain peaks and pine forests."
+             data-amenities="Mountain View,Golf Course,Spa,Fine Dining"
+             data-images='["{% static "images/fairmontbanff1.jpg" %}", "{% static "images/fairmontbanff2.jpg" %}", "{% static "images/fairmontbanff3.jpg" %}"]'
+             onclick="openModal(this)">
+            <div class="hotel-cover">
+                <img src="{% static "images/fairmontbanff1.jpg" %}" alt="Fairmont Banff Springs" loading="lazy">
+                <span class="photo-count-badge"><i class="fa-solid fa-images"></i> 3</span>
+            </div>
+            <div class="hotel-content">
+                <div>
+                    <div class="hotel-meta-top">
+                        <span class="hotel-id">ID: H18</span>
+                        <span class="rating-badge"><i class="fa-solid fa-star"></i> 4.6</span>
+                    </div>
+                    <h3 class="hotel-name">Fairmont Banff Springs</h3>
+                    <div class="hotel-location"><i class="fa-solid fa-location-dot"></i> Banff, Canada</div>
+                    <p class="hotel-desc">A turreted 'Castle in the Rockies' surrounded by mountain peaks and pine forests.</p>
+                </div>
+                <div class="hotel-pricing-footer">
+                    <div class="price-group">
+                        <span class="price-label">Price Per Night</span>
+                        <div class="price-value">&#8377;35,000<span class="price-unit">/night</span></div>
+                    </div>
+                    <button class="btn-card-action" title="View Details">
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="hotel-box"
+             data-name="Hotel Bel-Air"
+             data-location="Los Angeles, USA"
+             data-rating="4.7"
+             data-price="82000"
+             data-desc="A secluded canyon retreat among swan-filled lagoons and lush gardens minutes from Sunset Boulevard."
+             data-amenities="Garden Suites,Pool,Fine Dining,Spa"
+             data-images='["{% static "images/belair1.jpg" %}", "{% static "images/belair2.jpg" %}", "{% static "images/belair3.jpg" %}"]'
+             onclick="openModal(this)">
+            <div class="hotel-cover">
+                <img src="{% static "images/belair1.jpg" %}" alt="Hotel Bel-Air" loading="lazy">
+                <span class="photo-count-badge"><i class="fa-solid fa-images"></i> 3</span>
+            </div>
+            <div class="hotel-content">
+                <div>
+                    <div class="hotel-meta-top">
+                        <span class="hotel-id">ID: H19</span>
+                        <span class="rating-badge"><i class="fa-solid fa-star"></i> 4.7</span>
+                    </div>
+                    <h3 class="hotel-name">Hotel Bel-Air</h3>
+                    <div class="hotel-location"><i class="fa-solid fa-location-dot"></i> Los Angeles, USA</div>
+                    <p class="hotel-desc">A secluded canyon retreat among swan-filled lagoons and lush gardens minutes from Sunset Boulevard.</p>
+                </div>
+                <div class="hotel-pricing-footer">
+                    <div class="price-group">
+                        <span class="price-label">Price Per Night</span>
+                        <div class="price-value">&#8377;82,000<span class="price-unit">/night</span></div>
+                    </div>
+                    <button class="btn-card-action" title="View Details">
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="hotel-box"
+             data-name="The Dorchester"
+             data-location="London, UK"
+             data-rating="4.7"
+             data-price="70000"
+             data-desc="An Art Deco icon overlooking Hyde Park, long favoured by diplomats and film stars."
+             data-amenities="Spa,Fine Dining,Park View,Bar"
+             data-images='["{% static "images/dorchester1.jpg" %}", "{% static "images/dorchester2.jpg" %}", "{% static "images/dorchester3.jpg" %}"]'
+             onclick="openModal(this)">
+            <div class="hotel-cover">
+                <img src="{% static "images/dorchester1.jpg" %}" alt="The Dorchester" loading="lazy">
+                <span class="photo-count-badge"><i class="fa-solid fa-images"></i> 3</span>
+            </div>
+            <div class="hotel-content">
+                <div>
+                    <div class="hotel-meta-top">
+                        <span class="hotel-id">ID: H20</span>
+                        <span class="rating-badge"><i class="fa-solid fa-star"></i> 4.7</span>
+                    </div>
+                    <h3 class="hotel-name">The Dorchester</h3>
+                    <div class="hotel-location"><i class="fa-solid fa-location-dot"></i> London, UK</div>
+                    <p class="hotel-desc">An Art Deco icon overlooking Hyde Park, long favoured by diplomats and film stars.</p>
+                </div>
+                <div class="hotel-pricing-footer">
+                    <div class="price-group">
+                        <span class="price-label">Price Per Night</span>
+                        <div class="price-value">&#8377;70,000<span class="price-unit">/night</span></div>
+                    </div>
+                    <button class="btn-card-action" title="View Details">
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="hotel-box"
+             data-name="Armani Hotel Dubai"
+             data-location="Dubai, UAE"
+             data-rating="4.7"
+             data-price="58000"
+             data-desc="Set within the Burj Khalifa itself, designed entirely around Giorgio Armani's signature aesthetic."
+             data-amenities="Skyline View,Spa,Fine Dining,Designer Interiors"
+             data-images='["{% static "images/armanidubai1.jpg" %}", "{% static "images/armanidubai2.jpg" %}", "{% static "images/armanidubai3.jpg" %}"]'
+             onclick="openModal(this)">
+            <div class="hotel-cover">
+                <img src="{% static "images/armanidubai1.jpg" %}" alt="Armani Hotel Dubai" loading="lazy">
+                <span class="photo-count-badge"><i class="fa-solid fa-images"></i> 3</span>
+            </div>
+            <div class="hotel-content">
+                <div>
+                    <div class="hotel-meta-top">
+                        <span class="hotel-id">ID: H21</span>
+                        <span class="rating-badge"><i class="fa-solid fa-star"></i> 4.7</span>
+                    </div>
+                    <h3 class="hotel-name">Armani Hotel Dubai</h3>
+                    <div class="hotel-location"><i class="fa-solid fa-location-dot"></i> Dubai, UAE</div>
+                    <p class="hotel-desc">Set within the Burj Khalifa itself, designed entirely around Giorgio Armani's signature aesthetic.</p>
+                </div>
+                <div class="hotel-pricing-footer">
+                    <div class="price-group">
+                        <span class="price-label">Price Per Night</span>
+                        <div class="price-value">&#8377;58,000<span class="price-unit">/night</span></div>
+                    </div>
+                    <button class="btn-card-action" title="View Details">
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="hotel-box"
+             data-name="Wynn Las Vegas"
+             data-location="Las Vegas, USA"
+             data-rating="4.6"
+             data-price="26000"
+             data-desc="A resort wrapped around a private mountain and lake, anchoring the north end of the Strip."
+             data-amenities="Casino,Golf Course,Pool,Fine Dining"
+             data-images='["{% static "images/wynnlasvegas1.jpg" %}", "{% static "images/wynnlasvegas2.jpg" %}", "{% static "images/wynnlasvegas3.jpg" %}"]'
+             onclick="openModal(this)">
+            <div class="hotel-cover">
+                <img src="{% static "images/wynnlasvegas1.jpg" %}" alt="Wynn Las Vegas" loading="lazy">
+                <span class="photo-count-badge"><i class="fa-solid fa-images"></i> 3</span>
+            </div>
+            <div class="hotel-content">
+                <div>
+                    <div class="hotel-meta-top">
+                        <span class="hotel-id">ID: H22</span>
+                        <span class="rating-badge"><i class="fa-solid fa-star"></i> 4.6</span>
+                    </div>
+                    <h3 class="hotel-name">Wynn Las Vegas</h3>
+                    <div class="hotel-location"><i class="fa-solid fa-location-dot"></i> Las Vegas, USA</div>
+                    <p class="hotel-desc">A resort wrapped around a private mountain and lake, anchoring the north end of the Strip.</p>
+                </div>
+                <div class="hotel-pricing-footer">
+                    <div class="price-group">
+                        <span class="price-label">Price Per Night</span>
+                        <div class="price-value">&#8377;26,000<span class="price-unit">/night</span></div>
+                    </div>
+                    <button class="btn-card-action" title="View Details">
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="hotel-box"
+             data-name="The Venetian Macao"
+             data-location="Macau, China"
+             data-rating="4.5"
+             data-price="24000"
+             data-desc="An Asian sister to the Las Vegas original, with its own indoor canals and gondola rides."
+             data-amenities="Indoor Canals,Casino,Shopping,Spa"
+             data-images='["{% static "images/venetianmacao1.jpg" %}", "{% static "images/venetianmacao2.jpg" %}", "{% static "images/venetianmacao3.jpg" %}"]'
+             onclick="openModal(this)">
+            <div class="hotel-cover">
+                <img src="{% static "images/venetianmacao1.jpg" %}" alt="The Venetian Macao" loading="lazy">
+                <span class="photo-count-badge"><i class="fa-solid fa-images"></i> 3</span>
+            </div>
+            <div class="hotel-content">
+                <div>
+                    <div class="hotel-meta-top">
+                        <span class="hotel-id">ID: H23</span>
+                        <span class="rating-badge"><i class="fa-solid fa-star"></i> 4.5</span>
+                    </div>
+                    <h3 class="hotel-name">The Venetian Macao</h3>
+                    <div class="hotel-location"><i class="fa-solid fa-location-dot"></i> Macau, China</div>
+                    <p class="hotel-desc">An Asian sister to the Las Vegas original, with its own indoor canals and gondola rides.</p>
+                </div>
+                <div class="hotel-pricing-footer">
+                    <div class="price-group">
+                        <span class="price-label">Price Per Night</span>
+                        <div class="price-value">&#8377;24,000<span class="price-unit">/night</span></div>
+                    </div>
+                    <button class="btn-card-action" title="View Details">
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="hotel-box"
+             data-name="Shangri-La The Shard"
+             data-location="London, UK"
+             data-rating="4.6"
+             data-price="54000"
+             data-desc="Occupying the upper floors of London's tallest tower, with sweeping views across the Thames."
+             data-amenities="Skyline View,Infinity Pool,Spa,Fine Dining"
+             data-images='["{% static "images/shangrilashard1.jpg" %}", "{% static "images/shangrilashard2.jpg" %}", "{% static "images/shangrilashard3.jpg" %}"]'
+             onclick="openModal(this)">
+            <div class="hotel-cover">
+                <img src="{% static "images/shangrilashard1.jpg" %}" alt="Shangri-La The Shard" loading="lazy">
+                <span class="photo-count-badge"><i class="fa-solid fa-images"></i> 3</span>
+            </div>
+            <div class="hotel-content">
+                <div>
+                    <div class="hotel-meta-top">
+                        <span class="hotel-id">ID: H24</span>
+                        <span class="rating-badge"><i class="fa-solid fa-star"></i> 4.6</span>
+                    </div>
+                    <h3 class="hotel-name">Shangri-La The Shard</h3>
+                    <div class="hotel-location"><i class="fa-solid fa-location-dot"></i> London, UK</div>
+                    <p class="hotel-desc">Occupying the upper floors of London's tallest tower, with sweeping views across the Thames.</p>
+                </div>
+                <div class="hotel-pricing-footer">
+                    <div class="price-group">
+                        <span class="price-label">Price Per Night</span>
+                        <div class="price-value">&#8377;54,000<span class="price-unit">/night</span></div>
+                    </div>
+                    <button class="btn-card-action" title="View Details">
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="hotel-box"
+             data-name="The Imperial New Delhi"
+             data-location="New Delhi, India"
+             data-rating="4.6"
+             data-price="22000"
+             data-desc="A 1930s colonial landmark steeped in art and history, just off Connaught Place."
+             data-amenities="Heritage Architecture,Spa,Fine Dining,Pool"
+             data-images='["{% static "images/imperialdelhi1.jpg" %}", "{% static "images/imperialdelhi2.jpg" %}", "{% static "images/imperialdelhi3.jpg" %}"]'
+             onclick="openModal(this)">
+            <div class="hotel-cover">
+                <img src="{% static "images/imperialdelhi1.jpg" %}" alt="The Imperial New Delhi" loading="lazy">
+                <span class="photo-count-badge"><i class="fa-solid fa-images"></i> 3</span>
+            </div>
+            <div class="hotel-content">
+                <div>
+                    <div class="hotel-meta-top">
+                        <span class="hotel-id">ID: H25</span>
+                        <span class="rating-badge"><i class="fa-solid fa-star"></i> 4.6</span>
+                    </div>
+                    <h3 class="hotel-name">The Imperial New Delhi</h3>
+                    <div class="hotel-location"><i class="fa-solid fa-location-dot"></i> New Delhi, India</div>
+                    <p class="hotel-desc">A 1930s colonial landmark steeped in art and history, just off Connaught Place.</p>
+                </div>
+                <div class="hotel-pricing-footer">
+                    <div class="price-group">
+                        <span class="price-label">Price Per Night</span>
+                        <div class="price-value">&#8377;22,000<span class="price-unit">/night</span></div>
+                    </div>
+                    <button class="btn-card-action" title="View Details">
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="hotel-box"
+             data-name="Park Hyatt Maldives Hadahaa"
+             data-location="Maldives"
+             data-rating="4.8"
+             data-price="98000"
+             data-desc="An entire private island fringed by a coral atoll, with villas built directly over the reef."
+             data-amenities="Overwater Villas,Private Island,Diving,Spa"
+             data-images='["{% static "images/parkhyattmaldives1.jpg" %}", "{% static "images/parkhyattmaldives2.jpg" %}", "{% static "images/parkhyattmaldives3.jpg" %}"]'
+             onclick="openModal(this)">
+            <div class="hotel-cover">
+                <img src="{% static "images/parkhyattmaldives1.jpg" %}" alt="Park Hyatt Maldives Hadahaa" loading="lazy">
+                <span class="photo-count-badge"><i class="fa-solid fa-images"></i> 3</span>
+            </div>
+            <div class="hotel-content">
+                <div>
+                    <div class="hotel-meta-top">
+                        <span class="hotel-id">ID: H26</span>
+                        <span class="rating-badge"><i class="fa-solid fa-star"></i> 4.8</span>
+                    </div>
+                    <h3 class="hotel-name">Park Hyatt Maldives Hadahaa</h3>
+                    <div class="hotel-location"><i class="fa-solid fa-location-dot"></i> Maldives</div>
+                    <p class="hotel-desc">An entire private island fringed by a coral atoll, with villas built directly over the reef.</p>
+                </div>
+                <div class="hotel-pricing-footer">
+                    <div class="price-group">
+                        <span class="price-label">Price Per Night</span>
+                        <div class="price-value">&#8377;98,000<span class="price-unit">/night</span></div>
+                    </div>
+                    <button class="btn-card-action" title="View Details">
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="hotel-box"
+             data-name="The Langham Hong Kong"
+             data-location="Hong Kong"
+             data-rating="4.6"
+             data-price="30000"
+             data-desc="A European-inspired retreat in the heart of Kowloon's shopping and entertainment district."
+             data-amenities="Spa,Fine Dining,City View,Fitness Center"
+             data-images='["{% static "images/langhamhk1.jpg" %}", "{% static "images/langhamhk2.jpg" %}", "{% static "images/langhamhk3.jpg" %}"]'
+             onclick="openModal(this)">
+            <div class="hotel-cover">
+                <img src="{% static "images/langhamhk1.jpg" %}" alt="The Langham Hong Kong" loading="lazy">
+                <span class="photo-count-badge"><i class="fa-solid fa-images"></i> 3</span>
+            </div>
+            <div class="hotel-content">
+                <div>
+                    <div class="hotel-meta-top">
+                        <span class="hotel-id">ID: H27</span>
+                        <span class="rating-badge"><i class="fa-solid fa-star"></i> 4.6</span>
+                    </div>
+                    <h3 class="hotel-name">The Langham Hong Kong</h3>
+                    <div class="hotel-location"><i class="fa-solid fa-location-dot"></i> Hong Kong</div>
+                    <p class="hotel-desc">A European-inspired retreat in the heart of Kowloon's shopping and entertainment district.</p>
+                </div>
+                <div class="hotel-pricing-footer">
+                    <div class="price-group">
+                        <span class="price-label">Price Per Night</span>
+                        <div class="price-value">&#8377;30,000<span class="price-unit">/night</span></div>
+                    </div>
+                    <button class="btn-card-action" title="View Details">
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="hotel-box"
+             data-name="JW Marriott Marquis Dubai"
+             data-location="Dubai, UAE"
+             data-rating="4.5"
+             data-price="21000"
+             data-desc="One of the world's tallest hotel towers, rising above the Sheikh Zayed Road skyline."
+             data-amenities="Skyline View,Pool,Fine Dining,Spa"
+             data-images='["{% static "images/jwmarriottdubai1.jpg" %}", "{% static "images/jwmarriottdubai2.jpg" %}", "{% static "images/jwmarriottdubai3.jpg" %}"]'
+             onclick="openModal(this)">
+            <div class="hotel-cover">
+                <img src="{% static "images/jwmarriottdubai1.jpg" %}" alt="JW Marriott Marquis Dubai" loading="lazy">
+                <span class="photo-count-badge"><i class="fa-solid fa-images"></i> 3</span>
+            </div>
+            <div class="hotel-content">
+                <div>
+                    <div class="hotel-meta-top">
+                        <span class="hotel-id">ID: H28</span>
+                        <span class="rating-badge"><i class="fa-solid fa-star"></i> 4.5</span>
+                    </div>
+                    <h3 class="hotel-name">JW Marriott Marquis Dubai</h3>
+                    <div class="hotel-location"><i class="fa-solid fa-location-dot"></i> Dubai, UAE</div>
+                    <p class="hotel-desc">One of the world's tallest hotel towers, rising above the Sheikh Zayed Road skyline.</p>
+                </div>
+                <div class="hotel-pricing-footer">
+                    <div class="price-group">
+                        <span class="price-label">Price Per Night</span>
+                        <div class="price-value">&#8377;21,000<span class="price-unit">/night</span></div>
+                    </div>
+                    <button class="btn-card-action" title="View Details">
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="hotel-box"
+             data-name="The Connaught"
+             data-location="London, UK"
+             data-rating="4.8"
+             data-price="88000"
+             data-desc="A discreet Mayfair institution famed for its legendary martini bar and understated British elegance."
+             data-amenities="Bar,Fine Dining,Spa,Concierge"
+             data-images='["{% static "images/connaught1.jpg" %}", "{% static "images/connaught2.jpg" %}", "{% static "images/connaught3.jpg" %}"]'
+             onclick="openModal(this)">
+            <div class="hotel-cover">
+                <img src="{% static "images/connaught1.jpg" %}" alt="The Connaught" loading="lazy">
+                <span class="photo-count-badge"><i class="fa-solid fa-images"></i> 3</span>
+            </div>
+            <div class="hotel-content">
+                <div>
+                    <div class="hotel-meta-top">
+                        <span class="hotel-id">ID: H29</span>
+                        <span class="rating-badge"><i class="fa-solid fa-star"></i> 4.8</span>
+                    </div>
+                    <h3 class="hotel-name">The Connaught</h3>
+                    <div class="hotel-location"><i class="fa-solid fa-location-dot"></i> London, UK</div>
+                    <p class="hotel-desc">A discreet Mayfair institution famed for its legendary martini bar and understated British elegance.</p>
+                </div>
+                <div class="hotel-pricing-footer">
+                    <div class="price-group">
+                        <span class="price-label">Price Per Night</span>
+                        <div class="price-value">&#8377;88,000<span class="price-unit">/night</span></div>
+                    </div>
+                    <button class="btn-card-action" title="View Details">
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="hotel-box"
+             data-name="Soneva Fushi"
+             data-location="Maldives"
+             data-rating="4.9"
+             data-price="105000"
+             data-desc="A barefoot-luxury private island resort where villas open directly onto powder-white sand and reef."
+             data-amenities="Private Beach,Overwater Cinema,Spa,Diving"
+             data-images='["{% static "images/sonevafushi1.jpg" %}", "{% static "images/sonevafushi2.jpg" %}", "{% static "images/sonevafushi3.jpg" %}"]'
+             onclick="openModal(this)">
+            <div class="hotel-cover">
+                <img src="{% static "images/sonevafushi1.jpg" %}" alt="Soneva Fushi" loading="lazy">
+                <span class="photo-count-badge"><i class="fa-solid fa-images"></i> 3</span>
+            </div>
+            <div class="hotel-content">
+                <div>
+                    <div class="hotel-meta-top">
+                        <span class="hotel-id">ID: H30</span>
+                        <span class="rating-badge"><i class="fa-solid fa-star"></i> 4.9</span>
+                    </div>
+                    <h3 class="hotel-name">Soneva Fushi</h3>
+                    <div class="hotel-location"><i class="fa-solid fa-location-dot"></i> Maldives</div>
+                    <p class="hotel-desc">A barefoot-luxury private island resort where villas open directly onto powder-white sand and reef.</p>
+                </div>
+                <div class="hotel-pricing-footer">
+                    <div class="price-group">
+                        <span class="price-label">Price Per Night</span>
+                        <div class="price-value">&#8377;105,000<span class="price-unit">/night</span></div>
+                    </div>
+                    <button class="btn-card-action" title="View Details">
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="no-records" id="noResults">
+            <i class="fa-regular fa-folder-open"></i>
+            <p>No hotels match your search. Try a different name or destination.</p>
+        </div>
+    </div>
+
+</div>
+
+<footer class="site-footer">
+    Global Smart Tourism &mdash; Hotel data shown is for demonstration purposes within this project.
+</footer>
+
+<!-- Hotel Detail Modal -->
+<div class="modal-overlay" id="hotelModal" onclick="if(event.target===this) closeModal()">
+    <div class="modal-box">
+        <button class="modal-close" onclick="closeModal()"><i class="fa-solid fa-xmark"></i></button>
+        <div class="modal-gallery">
+            <div class="modal-main-img-wrap">
+                <img id="modalMainImg" src="" alt="">
+            </div>
+            <div class="modal-thumbs">
+                <img id="thumb0" onclick="setMainImg(0)" class="active-thumb">
+                <img id="thumb1" onclick="setMainImg(1)">
+                <img id="thumb2" onclick="setMainImg(2)">
+            </div>
+        </div>
+        <div class="modal-info">
+            <div class="modal-id-rating">
+                <span class="hotel-id" id="modalId">ID: H00</span>
+                <span class="rating-badge"><i class="fa-solid fa-star"></i> <span id="modalRating"></span></span>
+            </div>
+            <h2 class="modal-name" id="modalName"></h2>
+            <p class="modal-location"><i class="fa-solid fa-location-dot"></i> <span id="modalLocation"></span></p>
+            <p class="modal-desc" id="modalDesc"></p>
+            <div class="modal-amenities" id="modalAmenities"></div>
+            <div class="modal-footer">
+                <div class="price-group">
+                    <span class="price-label">Price Per Night</span>
+                    <div class="price-value">&#8377;<span id="modalPrice"></span><span class="price-unit">/night</span></div>
+                </div>
+                <button class="btn-primary"><i class="fa-solid fa-calendar-check"></i> Book Now</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let currentImages = [];
+
+    function openModal(card) {
+        const images = JSON.parse(card.dataset.images);
+        currentImages = images;
+
+        document.getElementById('modalMainImg').src = images[0];
+        document.getElementById('modalMainImg').alt = card.dataset.name;
+
+        ['thumb0', 'thumb1', 'thumb2'].forEach((id, i) => {
+            const thumb = document.getElementById(id);
+            thumb.src = images[i];
+            thumb.alt = card.dataset.name + ' photo ' + (i + 1);
+            thumb.classList.toggle('active-thumb', i === 0);
+        });
+
+        document.getElementById('modalId').textContent = 'ID: ' + (card.querySelector('.hotel-id').textContent.replace('ID: ', ''));
+        document.getElementById('modalName').textContent = card.dataset.name;
+        document.getElementById('modalLocation').textContent = card.dataset.location;
+        document.getElementById('modalDesc').textContent = card.dataset.desc;
+        document.getElementById('modalRating').textContent = card.dataset.rating;
+        document.getElementById('modalPrice').textContent = Number(card.dataset.price).toLocaleString('en-IN');
+
+        const amenities = card.dataset.amenities.split(',');
+        document.getElementById('modalAmenities').innerHTML = amenities
+            .map(a => '<span class="amenity-tag"><i class="fa-solid fa-circle-check"></i> ' + a + '</span>')
+            .join('');
+
+        document.getElementById('hotelModal').classList.add('active');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function setMainImg(i) {
+        document.getElementById('modalMainImg').src = currentImages[i];
+        ['thumb0', 'thumb1', 'thumb2'].forEach((id, idx) => {
+            document.getElementById(id).classList.toggle('active-thumb', idx === i);
+        });
+    }
+
+    function closeModal() {
+        document.getElementById('hotelModal').classList.remove('active');
+        document.body.style.overflow = '';
+    }
+
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') closeModal();
+    });
+
+    // ---- Search + Price filtering ----
+    function applyFilters() {
+        const query = document.getElementById('searchInput').value.trim().toLowerCase();
+        const priceFilter = document.getElementById('priceSelect').value;
+        const cards = document.querySelectorAll('#hotelGrid .hotel-box');
+        let anyVisible = false;
+
+        cards.forEach(card => {
+            const name = card.dataset.name.toLowerCase();
+            const location = card.dataset.location.toLowerCase();
+            const price = parseInt(card.dataset.price, 10);
+            let visible = true;
+
+            if (query && !name.includes(query) && !location.includes(query)) visible = false;
+            if (priceFilter === 'budget' && price > 35000) visible = false;
+            if (priceFilter === 'luxury' && price <= 35000) visible = false;
+
+            card.style.display = visible ? '' : 'none';
+            if (visible) anyVisible = true;
+        });
+
+        document.getElementById('noResults').classList.toggle('active', !anyVisible);
+    }
+
+    // ---- Sort by rating ----
+    function applySort() {
+        const order = document.getElementById('sortSelect').value;
+        if (!order) return;
+        const grid = document.getElementById('hotelGrid');
+        const cards = Array.from(grid.querySelectorAll('.hotel-box'));
+
+        cards.sort((a, b) => {
+            const ra = parseFloat(a.dataset.rating);
+            const rb = parseFloat(b.dataset.rating);
+            return order === 'high' ? rb - ra : ra - rb;
+        });
+
+        cards.forEach(c => grid.insertBefore(c, document.getElementById('noResults')));
+    }
+
+    document.getElementById('searchInput').addEventListener('input', applyFilters);
+    document.getElementById('priceSelect').addEventListener('change', applyFilters);
+    document.getElementById('sortSelect').addEventListener('change', applySort);
+</script>
+
+</body>
+</html>

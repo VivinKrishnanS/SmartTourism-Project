@@ -1,0 +1,397 @@
+.rb-page {
+  display: flex;
+  min-height: 100vh;
+  background: #0b1120;
+  color: #fff;
+  font-family: inherit;
+}
+
+/* LEFT HERO */
+.rb-hero {
+  position: relative;
+  flex: 1.1;
+  background-size: cover;
+  background-position: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 32px;
+  min-height: 100vh;
+}
+
+.rb-hero-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    rgba(0, 0, 0, 0.85) 10%,
+    rgba(0, 0, 0, 0.2) 55%,
+    rgba(0, 0, 0, 0.4) 100%
+  );
+  z-index: 0;
+}
+
+.rb-hero-top,
+.rb-hero-content {
+  position: relative;
+  z-index: 1;
+}
+
+.rb-secure-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(212, 168, 83, 0.15);
+  border: 1px solid #d4a853;
+  color: #d4a853;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  padding: 6px 14px;
+  border-radius: 999px;
+}
+
+.rb-hero-location {
+  color: #d4a853;
+  font-size: 14px;
+  margin-bottom: 4px;
+}
+
+.rb-hero-title {
+  font-size: 42px;
+  font-weight: 800;
+  margin: 0 0 10px;
+}
+
+.rb-hero-meta {
+  display: flex;
+  gap: 20px;
+  font-size: 14px;
+  color: #d1d5db;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.rb-hero-meta i {
+  color: #d4a853;
+  margin-right: 4px;
+}
+
+/* Trip components list (package / flight / hotel line items) */
+.rb-item-list {
+  background: rgba(15, 20, 35, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  padding: 6px 18px;
+  max-width: 380px;
+  margin-bottom: 16px;
+  backdrop-filter: blur(6px);
+}
+
+.rb-item-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  font-size: 13px;
+}
+
+.rb-item-row:last-child {
+  border-bottom: none;
+}
+
+.rb-item-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #e5e7eb;
+}
+
+.rb-item-name i {
+  color: #d4a853;
+  width: 14px;
+}
+
+.rb-item-price {
+  font-weight: 700;
+  color: #fff;
+  white-space: nowrap;
+}
+
+.rb-item-unit {
+  font-size: 11px;
+  font-weight: 400;
+  color: #9ca3af;
+  margin-left: 4px;
+}
+
+.rb-price-card {
+  background: rgba(15, 20, 35, 0.75);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 14px;
+  padding: 18px 22px;
+  max-width: 380px;
+  margin-bottom: 18px;
+  backdrop-filter: blur(6px);
+}
+
+.rb-price-label {
+  font-size: 11px;
+  color: #9ca3af;
+  letter-spacing: 1px;
+}
+
+.rb-price-value {
+  font-size: 28px;
+  font-weight: 800;
+  color: #d4a853;
+  margin: 4px 0 8px;
+}
+
+.rb-price-unit {
+  font-size: 14px;
+  font-weight: 400;
+  color: #9ca3af;
+  margin-left: 4px;
+}
+
+/* Live breakdown inside the price card */
+.rb-price-breakdown {
+  border-top: 1px dashed rgba(255, 255, 255, 0.12);
+  border-bottom: 1px dashed rgba(255, 255, 255, 0.12);
+  padding: 10px 0;
+  margin: 10px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.rb-price-breakdown-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12.5px;
+  color: #d1d5db;
+  gap: 12px;
+}
+
+.rb-price-breakdown-row span:last-child {
+  font-weight: 600;
+  color: #fff;
+  white-space: nowrap;
+}
+
+.rb-price-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(34, 197, 94, 0.15);
+  color: #4ade80;
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.rb-included-title {
+  font-size: 11px;
+  letter-spacing: 1px;
+  color: #9ca3af;
+  margin-bottom: 8px;
+}
+
+.rb-included-item {
+  font-size: 13px;
+  color: #e5e7eb;
+  margin: 4px 0;
+}
+
+.rb-included-item i {
+  color: #4ade80;
+  margin-right: 6px;
+}
+
+/* RIGHT FORM PANEL */
+.rb-form-panel {
+  flex: 1;
+  background: #10162a;
+  padding: 40px 48px;
+  overflow-y: auto;
+}
+
+.rb-steps {
+  display: flex;
+  gap: 24px;
+  margin-bottom: 28px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.rb-step {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: #6b7280;
+}
+
+.rb-step.active {
+  color: #fff;
+  font-weight: 600;
+}
+
+.rb-step-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.rb-step.active .rb-step-icon {
+  background: #2563eb;
+  color: #fff;
+}
+
+.rb-quick-tag {
+  color: #60a5fa;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  margin-bottom: 6px;
+}
+
+.rb-form-heading {
+  font-size: 30px;
+  font-weight: 800;
+  margin: 0 0 8px;
+}
+
+.rb-form-sub {
+  color: #9ca3af;
+  font-size: 14px;
+  margin-bottom: 24px;
+  max-width: 480px;
+}
+
+.rb-section-label {
+  font-size: 11px;
+  letter-spacing: 1px;
+  color: #d4a853;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  padding-bottom: 8px;
+  margin: 20px 0 14px;
+}
+
+.rb-row {
+  display: flex;
+  gap: 16px;
+}
+
+.rb-field {
+  flex: 1;
+  margin-bottom: 14px;
+  display: flex;
+  flex-direction: column;
+}
+
+.rb-field label {
+  font-size: 11px;
+  color: #9ca3af;
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.rb-field input,
+.rb-field select {
+  background: #0b1120;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  padding: 12px 14px;
+  color: #fff;
+  font-size: 14px;
+  outline: none;
+}
+
+.rb-field input:focus,
+.rb-field select:focus {
+  border-color: #d4a853;
+}
+
+/* Live total shown just above the submit button in the form panel */
+.rb-form-total-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(212, 168, 83, 0.08);
+  border: 1px solid rgba(212, 168, 83, 0.3);
+  border-radius: 10px;
+  padding: 12px 16px;
+  margin: 8px 0 16px;
+  font-size: 13.5px;
+  color: #e5e7eb;
+}
+
+.rb-form-total-value {
+  font-size: 17px;
+  font-weight: 800;
+  color: #d4a853;
+}
+
+.rb-confirm-btn {
+  width: 100%;
+  margin-top: 12px;
+  background: #d4a853;
+  color: #10162a;
+  border: none;
+  border-radius: 10px;
+  padding: 14px;
+  font-size: 15px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.rb-confirm-btn:hover {
+  background: #c69a45;
+}
+
+.rb-empty {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  background: #0b1120;
+  color: #fff;
+}
+
+.rb-back-btn {
+  background: #d4a853;
+  color: #10162a;
+  border: none;
+  padding: 10px 18px;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+@media (max-width: 900px) {
+  .rb-page {
+    flex-direction: column;
+  }
+  .rb-hero {
+    min-height: 400px;
+  }
+  .rb-row {
+    flex-direction: column;
+  }
+}

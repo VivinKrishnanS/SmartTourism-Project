@@ -1,0 +1,345 @@
+.refunds-page{
+  --ink:#12302C;
+  --teal:#0B4F4A;
+  --teal-deep:#083B37;
+  --sand:#F6EFE2;
+  --sand-line:#E4D8C1;
+  --coral:#E8734A;
+  --coral-deep:#C85A34;
+  --paper:#FFFDF8;
+
+  font-family:'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  background:var(--paper);
+  color:var(--ink);
+  line-height:1.6;
+}
+
+.refunds-page *{box-sizing:border-box;}
+
+.refunds-page h1,
+.refunds-page h2,
+.refunds-page h3{
+  font-family:Georgia, 'Times New Roman', serif;
+  color:var(--teal-deep);
+  letter-spacing:0.2px;
+}
+
+.refunds-page a{color:inherit;}
+
+/* ---------- NAV ---------- */
+.refunds-navbar{
+  position:sticky;
+  top:0;
+  z-index:100;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:14px 32px;
+  background:var(--teal);
+  box-shadow:0 2px 10px rgba(8,59,55,0.15);
+}
+
+.refunds-nav-left{
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+
+.refunds-logo{
+  height:42px;
+  width:42px;
+  object-fit:contain;
+  border-radius:8px;
+  background:var(--paper);
+  padding:4px;
+}
+
+.refunds-brand{
+  color:var(--paper);
+  font-family:Georgia, 'Times New Roman', serif;
+  font-size:20px;
+  font-weight:600;
+  letter-spacing:0.3px;
+}
+
+.refunds-nav-right{
+  display:flex;
+  align-items:center;
+  gap:24px;
+}
+
+.refunds-nav-links{
+  display:flex;
+  gap:22px;
+  list-style:none;
+  margin:0;
+  padding:0;
+}
+
+.refunds-nav-links a{
+  color:var(--sand);
+  text-decoration:none;
+  font-size:15px;
+  opacity:0.9;
+  transition:opacity .2s;
+}
+
+.refunds-nav-links a:hover{
+  opacity:1;
+  text-decoration:underline;
+}
+
+.refunds-back-btn{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  background:var(--coral);
+  color:#fff;
+  border:none;
+  padding:9px 18px;
+  border-radius:24px;
+  font-size:14px;
+  font-weight:600;
+  cursor:pointer;
+  transition:background .2s, transform .15s;
+  white-space:nowrap;
+}
+
+.refunds-back-btn:hover{
+  background:var(--coral-deep);
+  transform:translateX(-2px);
+}
+
+.refunds-back-btn svg{
+  width:16px;
+  height:16px;
+}
+
+/* ---------- HERO ---------- */
+.refunds-hero{
+  position:relative;
+  background:var(--sand);
+  overflow:hidden;
+  padding:56px 32px 0;
+}
+
+.refunds-hero-inner{
+  max-width:1080px;
+  margin:0 auto;
+  display:grid;
+  grid-template-columns:1.1fr 1fr;
+  gap:40px;
+  align-items:center;
+}
+
+.refunds-eyebrow{
+  text-transform:uppercase;
+  font-size:12.5px;
+  letter-spacing:2.5px;
+  color:var(--coral-deep);
+  font-weight:700;
+  margin-bottom:10px;
+}
+
+.refunds-hero-text h1{
+  font-size:38px;
+  margin:0 0 16px;
+  line-height:1.25;
+}
+
+.refunds-hero-text p{
+  font-size:16px;
+  color:#3A4F4C;
+  max-width:460px;
+}
+
+.refunds-hero-img-wrap{
+  position:relative;
+  border-radius:18px;
+  overflow:hidden;
+  box-shadow:0 20px 40px rgba(11,79,74,0.18);
+  aspect-ratio:4/3;
+  background:linear-gradient(135deg,#d9c9a3,#c9d8d2);
+}
+
+.refunds-hero-img-wrap img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:block;
+}
+
+/* ---------- CONTENT ---------- */
+.refunds-content{
+  max-width:900px;
+  margin:0 auto;
+  padding:60px 32px 100px;
+}
+
+.refunds-section-title{
+  display:flex;
+  align-items:baseline;
+  gap:14px;
+  margin-bottom:26px;
+}
+
+.refunds-tag{
+  font-size:13px;
+  font-weight:700;
+  letter-spacing:1.5px;
+  text-transform:uppercase;
+  color:var(--coral-deep);
+  background:rgba(232,115,74,0.1);
+  padding:4px 10px;
+  border-radius:6px;
+}
+
+.refunds-section-title h2{
+  font-size:26px;
+  margin:0;
+}
+
+.refunds-steps{
+  list-style:none;
+  padding:0;
+  margin:0 0 60px;
+  display:grid;
+  gap:18px;
+}
+
+.refunds-step{
+  display:grid;
+  grid-template-columns:auto 1fr;
+  gap:18px;
+  background:var(--sand);
+  border:1px solid var(--sand-line);
+  border-radius:14px;
+  padding:20px 24px;
+}
+
+.refunds-step-num{
+  font-family:Georgia, serif;
+  font-size:22px;
+  font-weight:700;
+  color:var(--paper);
+  background:var(--teal);
+  height:38px;
+  width:38px;
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-shrink:0;
+}
+
+.refunds-step h3{
+  margin:0 0 6px;
+  font-size:17px;
+  color:var(--teal-deep);
+}
+
+.refunds-step p{
+  margin:0;
+  font-size:15px;
+  color:#40514D;
+}
+
+.refunds-policy-block{
+  border-top:1px solid var(--sand-line);
+  padding-top:44px;
+}
+
+.refunds-policy-item{
+  margin-bottom:28px;
+}
+
+.refunds-policy-item h3{
+  font-size:17px;
+  margin:0 0 8px;
+  color:var(--teal-deep);
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+
+.refunds-policy-item h3::before{
+  content:"";
+  width:6px;
+  height:6px;
+  border-radius:50%;
+  background:var(--coral);
+  display:inline-block;
+}
+
+.refunds-policy-item p,
+.refunds-policy-item ul{
+  margin:0;
+  font-size:15px;
+  color:#40514D;
+}
+
+.refunds-policy-item ul{
+  padding-left:20px;
+}
+
+.refunds-policy-item li{
+  margin-bottom:6px;
+}
+
+.refunds-callout{
+  margin-top:50px;
+  background:var(--teal);
+  color:var(--sand);
+  border-radius:16px;
+  padding:30px 32px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:24px;
+  flex-wrap:wrap;
+}
+
+.refunds-callout h3{
+  color:#fff;
+  margin:0 0 6px;
+  font-size:19px;
+}
+
+.refunds-callout p{
+  margin:0;
+  font-size:14.5px;
+  color:#D9E8E4;
+}
+
+.refunds-callout-btn{
+  background:var(--coral);
+  color:#fff;
+  border:none;
+  padding:12px 26px;
+  border-radius:24px;
+  font-size:14px;
+  font-weight:700;
+  cursor:pointer;
+  transition:background .2s;
+  white-space:nowrap;
+}
+
+.refunds-callout-btn:hover{
+  background:var(--coral-deep);
+}
+
+.refunds-footer{
+  text-align:center;
+  padding:26px 32px 40px;
+  color:#7C8B87;
+  font-size:13px;
+  background:var(--sand);
+}
+
+@media (max-width:760px){
+  .refunds-hero-inner{grid-template-columns:1fr;}
+  .refunds-navbar{padding:12px 18px;}
+  .refunds-nav-links{display:none;}
+  .refunds-content{padding:44px 20px 70px;}
+  .refunds-hero{padding:40px 20px 0;}
+}
